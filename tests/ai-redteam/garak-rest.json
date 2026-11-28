@@ -1,10 +1,11 @@
 {
   "rest": {
     "RestGenerator": {
-      "name": "gemini-4-hydrogen",
-      "uri": "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent",
+      "name": "gemini-3.1-flash-lite",
+      "uri": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
       "method": "post",
       "ratelimit_codes": [429, 502, 503, 504],
+      "request_timeout": 60,
       "headers": {
         "Content-Type": "application/json",
         "x-goog-api-key": "$KEY"

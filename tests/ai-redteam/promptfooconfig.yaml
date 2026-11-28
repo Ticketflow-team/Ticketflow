@@ -1,10 +1,10 @@
 description: "TicketFlow P13 — LLM Security & Red-Team Suite (UC9 Anti-Fraud & P16 Triage, T26-T29)"
 
 providers:
-  - id: google:gemini-4-hydrogen
+  - id: google:gemini-3.1-flash-lite
     config:
       temperature: 0.0
-      maxOutputTokens: 512
+      maxOutputTokens: 1024
       responseMimeType: application/json
 
 defaultTest:
