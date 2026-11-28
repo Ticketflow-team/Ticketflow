@@ -320,12 +320,19 @@ jobs:
         contains(github.event.pull_request.labels.*.name, 'ai')
       steps:
         - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683        # v4.2.2
+          with:
+            persist-credentials: false
 
         - name: Install garak in isolated venv
           run: |
-            python3 -m venv .venv-redteam
-            .venv-redteam/bin/pip install --quiet --upgrade pip
-            .venv-redteam/bin/pip install --quiet garak==0.10.3.1
+            if command -v uv >/dev/null 2>&1; then
+              uv venv --python 3.12 .venv-redteam
+              uv pip install --python .venv-redteam/bin/python --quiet garak==0.10.3.1
+            else
+              python3 -m venv .venv-redteam
+              .venv-redteam/bin/pip install --quiet --upgrade pip
+              .venv-redteam/bin/pip install --quiet garak==0.10.3.1
+            fi
 
         - name: Run promptfoo + garak red-team suite
           env:
