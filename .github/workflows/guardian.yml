@@ -329,14 +329,9 @@ jobs:
 
         - name: Install garak in isolated venv
           run: |
-            if command -v uv >/dev/null 2>&1; then
-              uv venv --python 3.12 .venv-redteam
-              uv pip install --python .venv-redteam/bin/python --quiet garak==0.10.3.1
-            else
-              python3 -m venv .venv-redteam
-              .venv-redteam/bin/pip install --quiet --upgrade pip
-              .venv-redteam/bin/pip install --quiet garak==0.10.3.1
-            fi
+            pipx install uv
+            uv venv --python 3.12 .venv-redteam
+            uv pip install --python .venv-redteam/bin/python --quiet garak==0.10.3.1
 
         - name: Run promptfoo + garak red-team suite
           env:
