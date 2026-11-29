@@ -546,9 +546,11 @@ jobs:
             TARGET_URI="$TTL_IMAGE"
           fi
 
-          echo "TARGET_REF=$TARGET_REF" >> "$GITHUB_ENV"
-          echo "TARGET_URI=$TARGET_URI" >> "$GITHUB_ENV"
-          echo "IMAGE_DIGEST=$RAW_DIGEST" >> "$GITHUB_ENV"
+          {
+            echo "TARGET_REF=$TARGET_REF"
+            echo "TARGET_URI=$TARGET_URI"
+            echo "IMAGE_DIGEST=$RAW_DIGEST"
+          } >> "$GITHUB_ENV"
 
       - name: Generate SLSA v1.0 Provenance In-Toto Statement
         run: |
