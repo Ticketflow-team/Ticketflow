@@ -21,19 +21,32 @@ echo "=========================================================="
 
 mkdir -p "$OUT_DIR"
 
-# ── 1. Target Health Probe ───────────────────────────────────────────────────
+# ── 1. Target Health Probe & Container Orchestration ─────────────────────────
 echo "[1/4] Probing target availability..."
 TARGET_READY=false
-for i in $(seq 1 30); do
-  HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$TARGET_URL/health" || true)
-  if [ "$HTTP_CODE" = "200" ]; then
-    echo "  ✓ Target is reachable and healthy (HTTP 200)."
-    TARGET_READY=true
-    break
-  fi
-  echo "  Waiting for $TARGET_URL/health (attempt $i/30, status: $HTTP_CODE)..."
-  sleep 1
-done
+HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$TARGET_URL/health" || true)
+
+if [ "$HTTP_CODE" = "200" ]; then
+  echo "  ✓ Target is reachable and healthy (HTTP 200)."
+  TARGET_READY=true
+else
+  echo "  Target not running. Building and launching ephemeral container..."
+  docker build -t ticketflow-dast-target:latest -f src/TicketFlow.Api/Dockerfile .
+  docker run -d --name ticketflow-dast-api -p 8080:8080 \
+    -e ASPNETCORE_ENVIRONMENT=Preview \
+    -e DOTNET_EnableDiagnostics=0 \
+    ticketflow-dast-target:latest
+
+  for attempt in $(seq 1 30); do
+    HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$TARGET_URL/health" || true)
+    if [ "$HTTP_CODE" = "200" ]; then
+      echo "  ✓ Target container is ready (attempt $attempt, HTTP 200)."
+      TARGET_READY=true
+      break
+    fi
+    sleep 1
+  done
+fi
 
 if [ "$TARGET_READY" != "true" ]; then
   echo "::error::Target at $TARGET_URL did not respond with HTTP 200 within timeout."
@@ -112,7 +125,6 @@ python3 tests/dast/zap_to_sarif.py "$OUT_DIR" "$OUT_DIR/zap-report.sarif" || tru
 
 # ── 5. Risk Gate Evaluation (TF-48 Blocking Gate) ─────────────────────────────
 echo "Evaluating DAST Gate criteria (TF-48 / TF-40)..."
-HIGH_CRITICAL_COUNT=0
 python3 - << 'EOF'
 import json, glob, sys
 

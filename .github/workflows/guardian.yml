@@ -503,34 +503,12 @@ jobs:
           python-version: "3.12"
 
       - name: Install Schemathesis CLI
-        run: |
-          pip install "schemathesis>=3.28"
-
-      - name: Start preview container for DAST target
-        run: |
-          echo "Starting ephemeral preview container for DAST target..."
-          docker build -t ticketflow-dast-target:${{ github.sha }} -f src/TicketFlow.Api/Dockerfile .
-          docker run -d --name ticketflow-dast-api -p 8080:8080 \
-            -e ASPNETCORE_ENVIRONMENT=Preview \
-            -e DOTNET_EnableDiagnostics=0 \
-            ticketflow-dast-target:${{ github.sha }}
-
-          echo "Waiting for target API to respond on http://localhost:8080/health..."
-          for i in {1..30}; do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/health || true)
-            if [ "$STATUS" = "200" ]; then
-              echo "Target API ready (HTTP 200)!"
-              break
-            fi
-            sleep 1
-          done
-          curl -f -s http://localhost:8080/health
-          curl -f -s http://localhost:8080/health/readiness
+        run: pip install "schemathesis>=3.28"
 
       - name: Run DAST Suite (Schemathesis & OWASP ZAP)
         run: |
-          chmod +x tests/dast/run-dast.sh
-          tests/dast/run-dast.sh
+          chmod +x ./tests/dast/run-dast.sh
+          ./tests/dast/run-dast.sh
 
       - name: Upload DAST SARIF to GitHub Security tab
         if: always()
