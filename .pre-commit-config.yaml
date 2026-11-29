@@ -10,6 +10,6 @@ repos:
       - id: detect-private-key
       - id: check-merge-conflict
       - id: trailing-whitespace
-        exclude: 'packages\.lock\.json$'
+        exclude: '(packages\.lock\.json|policies/vex/.*\.bundle)$'
       - id: end-of-file-fixer
-        exclude: 'packages\.lock\.json$'
+        exclude: '(packages\.lock\.json|policies/vex/.*\.bundle)$'

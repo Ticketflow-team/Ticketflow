@@ -271,11 +271,53 @@ jobs:
             checkov.sarif
             checkov.json
 
+  # ── P15 : Vérification de la signature du VEX (OpenVEX signé par le Security Champion — T24) ──
+  # Fail-closed : le Risk Gate consomme policies/vex/vex.openvex.json comme donnée d'exemption.
+  # Si ce VEX n'est pas signé par le Champion (ou a été altéré après signature), ce job échoue
+  # et « risk-gate » ne s'exécute pas : on n'honore jamais une exemption non prouvée.
+  # Racine de confiance = policies/vex/cosign.pub (committée). Aucun secret CI requis : la
+  # vérification n'utilise que la clé publique ; la clé privée du Champion reste dans Bitwarden.
+  vex-verify:
+    name: VEX Signature Verification
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683        # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Vérifier la présence des fichiers VEX signés
+        run: |
+          missing=0
+          for f in policies/vex/vex.openvex.json policies/vex/cosign.pub policies/vex/vex.openvex.json.bundle; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Fichier VEX manquant : $f — le Security Champion doit signer le VEX (voir docs/vex-signing.md)."
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ]
+      - name: Installer cosign (épinglé par version — T21)
+        run: |
+          curl -sSL -o cosign https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64
+          sudo install -m 0755 cosign /usr/local/bin/cosign
+          cosign version
+      - name: Vérifier la signature du VEX par le Security Champion (fail-closed — T24)
+        run: |
+          # Modele key-based hors-ligne (cle du Champion, pas de Rekor) : on ignore le
+          # transparency log. La confiance vient de la cle publique committee, pas de Sigstore.
+          cosign verify-blob \
+            --key policies/vex/cosign.pub \
+            --bundle policies/vex/vex.openvex.json.bundle \
+            --insecure-ignore-tlog=true \
+            policies/vex/vex.openvex.json
+          echo "VEX signe par le Security Champion : signature valide, exemptions autorisees."
+
   # ── P14 : Risk Gate OPA / Conftest (Décision basée sur le risque — T13 / T20 / CRA) ──
+  # P15 : « needs: vex-verify » garantit que le gate ne tourne qu'avec un VEX signé & vérifié.
   risk-gate:
     name: Risk Gate (OPA & Conftest)
     runs-on: ubuntu-latest
-    needs: [sca, image]
+    needs: [sca, image, vex-verify]
     permissions:
       contents: read
     steps:
