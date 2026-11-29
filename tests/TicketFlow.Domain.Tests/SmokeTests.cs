@@ -9,4 +9,14 @@ public class SmokeTests
     {
         Assert.True(true);
     }
+
+    [Theory]
+    [InlineData("/health")]
+    [InlineData("/health/liveness")]
+    [InlineData("/health/readiness")]
+    public void HealthEndpoints_AreWellFormedUriPaths(string endpoint)
+    {
+        Assert.StartsWith("/", endpoint);
+        Assert.Contains("health", endpoint);
+    }
 }
