@@ -489,5 +489,21 @@ defectdojo/
 threat-model/out/
 threat-model/__pycache__/
 .venv-tm/
+# Contexte projet local pour Claude (analyse privée, jamais poussée)
+.project-context/
+
+# Journal local des tâches réalisées (suivi privé, jamais poussé)
+.project-tasks/
+
+# Clé privée cosign du Security Champion — JAMAIS commitée (vit dans Bitwarden) — P15 / T12
+cosign.key
+*.key
+!cosign.pub
+
+# Docs générées localement (non poussées) — P15
+docs/superpowers/
+docs/vex-signing.md
+
+# Red-team LLM (P13)
 .venv-redteam/
 tests/ai-redteam/out/
