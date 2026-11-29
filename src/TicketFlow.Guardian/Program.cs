@@ -26,6 +26,10 @@ switch (commandName)
         var aibomCommand = new AibomCommand();
         return await aibomCommand.ExecuteAsync(args);
 
+    case "slsa":
+        var slsaCommand = new SlsaCommand();
+        return await slsaCommand.ExecuteAsync(args);
+
     case "--version":
     case "-v":
         Console.WriteLine("TicketFlow.Guardian v1.0.0 (NET 10.0)");
@@ -49,6 +53,8 @@ static void PrintUsage()
     Console.WriteLine("    Generates CycloneDX 1.6 Cryptography Bill of Materials (CBOM).");
     Console.WriteLine("  aibom [--output <output.json>]");
     Console.WriteLine("    Generates CycloneDX 1.6 AI / Machine Learning Bill of Materials (AIBOM).");
+    Console.WriteLine("  slsa --subject-name <image:tag> --subject-digest <sha256:hash> [--output <path>]");
+    Console.WriteLine("    Generates in-toto Statement v1 with SLSA v1.0 provenance predicate (P21 / T25).");
     Console.WriteLine();
     Console.WriteLine("Options:");
     Console.WriteLine("  --help, -h       Show this help message");

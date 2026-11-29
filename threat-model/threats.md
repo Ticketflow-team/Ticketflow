@@ -56,7 +56,7 @@ and `guardian.yml`.
 | T22 | Elevation of privilege | CI workflow | Script injection (untrusted input → `run:`) | No untrusted input interpolated into `run`, dedicated env | To do | `guardian.yml` |
 | T23 | Information disclosure | Dev infra | Publicly exposed service (DB / Keycloak / DefectDojo) | Ports bound to `127.0.0.1`, no public exposure | **Covered** | `docker-compose.dev.yml`, `docs/defectdojo-setup.md` |
 | T24 | Tampering | Delivery gate | Merging an exploitable vulnerability | **Risk Gate** OPA/Conftest (KEV, EPSS ≥ 0.1, reachable, CVSS ≥ 9 without VEX) + **signed** VEX exemptions (cosign, verified in CI) | **Covered** | `policies/gate/deny.rego`, `policies/vex/`, `guardian.yml` jobs `risk-gate` + `vex-verify` (P15) |
-| T25 | Repudiation | Supply chain | No provenance / artifact traceability | SBOM (CycloneDX), SLSA provenance, artifact signing | To do | *(to be implemented)* |
+| T25 | Repudiation | Supply chain | No provenance / artifact traceability | SBOM (CycloneDX), SLSA provenance v1.0, Sigstore Cosign keyless signing & Kyverno admission control (P21 & P22) | **Covered** | `.github/workflows/guardian.yml` (release-provenance), `SlsaProvenanceGenerator.cs`, `infra/k8s/kyverno-policy.yaml` |
 
 ## AI & External LLM API (T26–T30)
 
