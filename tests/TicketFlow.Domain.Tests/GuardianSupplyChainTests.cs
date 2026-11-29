@@ -55,6 +55,39 @@ public class GuardianSupplyChainTests
         Assert.Contains(runId, runDetails.GetProperty("metadata").GetProperty("invocationId").GetString());
     }
 
+    [Fact]
+    public void SlsaProvenanceGenerator_ShouldGenerateValidPredicateWithTopLevelBuilderForCosign()
+    {
+        // Arrange
+        var generator = new SlsaProvenanceGenerator();
+        var repo = "Ticketflow-team/Ticketflow";
+        var commitSha = "5b998d21f3cf0d65ebb2ffdd9f6faaa550907c35";
+        var refName = "refs/heads/main";
+        var runId = "987654321";
+
+        // Act
+        var predicateJson = generator.GeneratePredicateJson(
+            "dummy-image",
+            "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            repo: repo,
+            commitSha: commitSha,
+            refName: refName,
+            runId: runId);
+
+        // Assert
+        Assert.NotNull(predicateJson);
+        using var doc = JsonDocument.Parse(predicateJson);
+        var root = doc.RootElement;
+
+        // Must have top-level builder for cosign built-in slsaprovenance validator
+        Assert.True(root.TryGetProperty("builder", out var builder));
+        Assert.Contains(repo, builder.GetProperty("id").GetString());
+
+        // Must have SLSA v1.0 specifications
+        Assert.True(root.TryGetProperty("buildDefinition", out var buildDef));
+        Assert.Equal("https://actions.github.com/buildtypes/v1", buildDef.GetProperty("buildType").GetString());
+    }
+
     private static string FindRepoRoot()
     {
         var current = new DirectoryInfo(AppContext.BaseDirectory);

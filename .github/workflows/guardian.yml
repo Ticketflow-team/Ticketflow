@@ -552,12 +552,13 @@ jobs:
             echo "IMAGE_DIGEST=$RAW_DIGEST"
           } >> "$GITHUB_ENV"
 
-      - name: Generate SLSA v1.0 Provenance In-Toto Statement
+      - name: Generate SLSA v1.0 Provenance In-Toto Statement & Predicate
         run: |
           dotnet run --project src/TicketFlow.Guardian -- slsa \
             --subject-name "$TARGET_REF" \
             --subject-digest "$IMAGE_DIGEST" \
-            --output slsa-provenance.intoto.jsonl
+            --output slsa-provenance.intoto.jsonl \
+            --predicate-output slsa-predicate.json
 
       - name: Keyless Sign Container Image with Cosign (Fulcio & Rekor)
         run: |
@@ -567,7 +568,7 @@ jobs:
         run: |
           cosign attest --yes \
             --type slsaprovenance \
-            --predicate slsa-provenance.intoto.jsonl \
+            --predicate slsa-predicate.json \
             "$TARGET_REF"
 
       - name: Keyless Attest CycloneDX SBOM
@@ -598,4 +599,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: slsa-provenance
-          path: slsa-provenance.intoto.jsonl
+          path: |
+            slsa-provenance.intoto.jsonl
+            slsa-predicate.json
