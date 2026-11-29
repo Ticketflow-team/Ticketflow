@@ -507,3 +507,6 @@ docs/vex-signing.md
 # Red-team LLM (P13)
 .venv-redteam/
 tests/ai-redteam/out/
+
+# DAST reports (P19)
+dast-reports/
