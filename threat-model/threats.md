@@ -29,7 +29,7 @@ and `guardian.yml`.
 | T05 | Elevation of privilege | API | Role escalation (user → organizer/admin) | Server-validated claims, Keycloak RBAC, no client-supplied role | To do | Keycloak realm + `Api` |
 | T06 | Denial of service | Client → API | Purchase flood / login brute force | Rate limiting via Valkey, back-off | To do | Valkey (`f05`) |
 | T07 | Tampering | API → PostgreSQL | Overselling / double-spend of tickets (inventory race condition) | Atomic transaction + optimistic lock / `SELECT … FOR UPDATE` | To do | `Infrastructure` (data access) |
-| T08 | Repudiation | API | Buyer denies a transaction | Append-only, timestamped, correlated audit log | To do | `Api` (logging) |
+| T08 | Repudiation | API | Buyer denies a transaction | Append-only, timestamped, correlated audit log | Partial | `TicketFlow.Api/Program.cs` (OTel TraceId), `infra/observability/` (Loki + Grafana + Falco P24) |
 | T09 | Spoofing | API → Keycloak | Theft / replay of a JWT | JWKS signature validation, `exp`/`aud`, `jti` denylist | Partial | `f03`, Valkey denylist |
 | T10 | Information disclosure | API → PostgreSQL | SQL injection | **Parameterized** queries / ORM, no SQL concatenation | To do | `Infrastructure` |
 | T11 | Tampering | PSP → API | Forged payment webhook | **Webhook signature** verification, anti-CSRF | To do | `f07` |
