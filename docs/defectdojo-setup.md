@@ -70,3 +70,43 @@ The local deployment was validated by confirming:
 - The DefectDojo dashboard is accessible at `http://localhost:8081`.
 - The DefectDojo administrator password was changed from the generated initial password.
 - Secret configuration is stored locally and excluded from Git.
+
+## Automated CI/CD & Local Ingestion (P25 / TF-51)
+
+Automated ingestion of security scan reports into DefectDojo is implemented via:
+
+- `scripts/defectdojo/upload_to_defectdojo.py`
+- `defectdojo-sync` job in `.github/workflows/guardian.yml`
+
+### Supported Security Scanners
+
+| Pipeline Stage | Source File | DefectDojo Scan Type |
+| :--- | :--- | :--- |
+| SAST (`sast`) | `semgrep.sarif` | `SARIF` |
+| SCA (`sca`) | `osv-report.sarif` | `SARIF` |
+| Container (`image`) | `trivy-image.json` (fallback `trivy-image.sarif`) | `Trivy Scan` (`SARIF`) |
+| IaC (`iac`) | `checkov.json` (fallback `checkov.sarif`) | `Checkov Scan` (`SARIF`) |
+| DAST (`dast`) | `zap-report.sarif` | `SARIF` |
+
+### GitHub Actions Configuration
+
+The `defectdojo-sync` job uses `reimport-scan` (idempotent deduplication with `auto_create_context=true` and `close_old_findings=true`).
+
+- **Pull Requests:** Runs in `--dry-run` validation mode to verify all report schemas and generate `defectdojo-sync-manifest.json` without mutating DefectDojo state.
+- **Push to `main` / release tags (`v*`):** Performs live upload when both repository variables/secrets are configured:
+  - Repository Variable: `DEFECTDOJO_URL` (must use `https://` for remote hosts)
+  - Repository Secret: `DEFECTDOJO_API_KEY` (never printed or persisted in manifests)
+- If `DEFECTDOJO_URL` or `DEFECTDOJO_API_KEY` is unset (for example, when DefectDojo is run locally on `127.0.0.1:8081`), the CI step safely falls back to dry-run validation.
+
+### Local Ingestion Usage
+
+To push locally generated scan reports to your local DefectDojo instance (`http://127.0.0.1:8081`):
+
+```bash
+export DEFECTDOJO_URL="http://127.0.0.1:8081"
+export DEFECTDOJO_API_KEY="<your-local-api-v2-token>"
+
+python scripts/defectdojo/upload_to_defectdojo.py \
+  --reports-dir defectdojo-reports \
+  --product-name "TicketFlow Guardian"
+```

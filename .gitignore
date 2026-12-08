@@ -483,7 +483,7 @@ $RECYCLE.BIN/
 # Keycloak realm exports
 keycloak/ticketflow-realm.json
 # Local DefectDojo upstream clone and environment
-defectdojo/
+/defectdojo/
 
 # Threat model (pytm) — generated artefacts and local venv
 threat-model/out/
@@ -510,3 +510,8 @@ tests/ai-redteam/out/
 
 # DAST reports (P19)
 dast-reports/
+
+# DefectDojo automated sync outputs (P25)
+defectdojo-reports/
+defectdojo-sync-manifest.json
+defectdojo-sync-summary.md
