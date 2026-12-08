@@ -14,7 +14,7 @@
       "TicketFlow.",
       "Google.GenAI",
       "Google.Apis",
-      "OpenTelemetry."
+      "OpenTelemetry"
     ],
     "allowed_packages": [
       "Microsoft.AspNetCore.OpenApi",
