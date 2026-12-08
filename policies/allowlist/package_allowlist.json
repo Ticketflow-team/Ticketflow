@@ -13,7 +13,8 @@
       "QRCoder",
       "TicketFlow.",
       "Google.GenAI",
-      "Google.Apis"
+      "Google.Apis",
+      "OpenTelemetry."
     ],
     "allowed_packages": [
       "Microsoft.AspNetCore.OpenApi",
@@ -30,7 +31,12 @@
       "QRCoder",
       "Serilog",
       "Serilog.AspNetCore",
-      "Serilog.Sinks.Console"
+      "Serilog.Sinks.Console",
+      "OpenTelemetry.Extensions.Hosting",
+      "OpenTelemetry.Instrumentation.AspNetCore",
+      "OpenTelemetry.Instrumentation.Http",
+      "OpenTelemetry.Exporter.OpenTelemetryProtocol",
+      "OpenTelemetry.Exporter.Prometheus.AspNetCore"
     ]
   }
 }
