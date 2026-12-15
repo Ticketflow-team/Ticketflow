@@ -109,4 +109,7 @@ app.MapGet("/health/readiness", () =>
     return Results.Ok(new { status = "ready" });
 }).WithName("ReadinessCheck");
 
+// DEMO VULN (P27): Unauthenticated /admin endpoint (triggers Semgrep BFLA rule T09)
+app.MapGet("/admin/users", () => Results.Ok(new { users = new[] { "admin" } })).AllowAnonymous();
+
 app.Run();
