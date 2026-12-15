@@ -12,7 +12,8 @@ metadata:
       signed keylessly via Sigstore Cosign (GitHub Actions OIDC) and accompanied
       by valid SLSA v1.0 provenance and CycloneDX SBOM attestations.
 spec:
-  validationFailureAction: Enforce
+  # DEMO VULN (P27): Disabled signature enforcement (Audit only)
+  validationFailureAction: Audit
   webhookTimeoutSeconds: 30
   rules:
     - name: verify-signature-and-slsa
