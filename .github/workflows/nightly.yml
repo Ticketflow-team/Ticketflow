@@ -36,9 +36,10 @@ jobs:
           for i in $(seq 1 30); do
             STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/health || true)
             if [ "$STATUS" = "200" ]; then
-              echo "Nightly API container healthy!"
+              echo "Nightly API container healthy on attempt $i!"
               break
             fi
+            echo "Attempt $i: status $STATUS, waiting 1s..."
             sleep 1
           done
 
