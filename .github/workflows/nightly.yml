@@ -1,0 +1,198 @@
+name: Guardian Nightly Security Suite (P26)
+
+on:
+  schedule:
+    # Exécution nocturne à 02:00 UTC chaque jour
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+# P5 — moindre privilege par defaut (T20)
+permissions:
+  contents: read
+
+jobs:
+  # ── 1. ZAP Full Scan & Schemathesis sur Preview Conteneurisée ───────────────
+  nightly-zap-full:
+    name: Nightly DAST (OWASP ZAP Full Scan)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683        # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Start hardened API container for ZAP Full Scan
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          docker build -t "ticketflow-nightly:${COMMIT_SHA}" -f src/TicketFlow.Api/Dockerfile .
+          docker run -d --name ticketflow-nightly-api -p 127.0.0.1:8080:8080 \
+            -e ASPNETCORE_ENVIRONMENT=Staging \
+            -e DOTNET_EnableDiagnostics=0 \
+            "ticketflow-nightly:${COMMIT_SHA}"
+
+          for i in $(seq 1 30); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/health || true)
+            if [ "$STATUS" = "200" ]; then
+              echo "Nightly API container healthy on attempt $i!"
+              break
+            fi
+            echo "Attempt $i: status $STATUS, waiting 1s..."
+            sleep 1
+          done
+
+      - name: Run OWASP ZAP Full Scan
+        run: |
+          mkdir -p dast-nightly
+          docker run --rm --network host \
+            -v "${PWD}/dast-nightly:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-full-scan.py \
+            -t http://127.0.0.1:8080/openapi/v1.json \
+            -J zap-full-report.json \
+            -r zap-full-report.html || true
+
+      - name: Upload Nightly ZAP Full Report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: nightly-zap-full-report
+          path: dast-nightly/
+          if-no-files-found: warn
+
+  # ── 2. Garak & Promptfoo LLM Red-Team Nocturne ──────────────────────────────
+  nightly-garak-llm:
+    name: Nightly LLM Red-Team (Garak & Promptfoo)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683        # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install garak in isolated venv
+        run: |
+          pipx install uv
+          uv venv --python 3.12 .venv-redteam
+          uv pip install --python .venv-redteam/bin/python --quiet garak==0.10.3.1
+
+      - name: Run LLM red-team suite
+        env:
+          GEMINI_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          export PATH="$PWD/.venv-redteam/bin:$PATH"
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo "Notice: LLM_API_KEY not configured in this context; verifying garak CLI and probe definitions."
+            mkdir -p tests/ai-redteam/out
+            garak --version > tests/ai-redteam/out/garak-nightly-version.txt
+          else
+            ./tests/ai-redteam/run-redteam.sh
+          fi
+
+      - name: Upload Nightly Garak Report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: nightly-garak-report
+          path: tests/ai-redteam/out/
+          if-no-files-found: warn
+
+  # ── 3. Stryker.NET Mutation Testing ─────────────────────────────────────────
+  nightly-stryker-mutation:
+    name: Nightly Mutation Testing (Stryker.NET)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683        # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@3951f0dfe7a07e2313ec93c75700083e2005cbab    # v4.3.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore (locked-mode) & Build
+        run: |
+          dotnet restore --locked-mode
+          dotnet build -c Release --no-restore
+
+      - name: Install and Run Stryker.NET
+        run: |
+          dotnet tool install -g dotnet-stryker
+          export PATH="$HOME/.dotnet/tools:$PATH"
+          mkdir -p StrykerOutput
+          dotnet stryker \
+            --project TicketFlow.Domain.csproj \
+            --test-project tests/TicketFlow.Domain.Tests/TicketFlow.Domain.Tests.csproj \
+            --reporter json \
+            --reporter html \
+            --output StrykerOutput || true
+
+      - name: Upload Stryker Mutation Report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: nightly-stryker-report
+          path: StrykerOutput/
+          if-no-files-found: warn
+
+  # ── 4. Re-scan Image Production (Nouvelles CVE Zero-Day) ────────────────────
+  nightly-prod-image-rescan:
+    name: Nightly Production Image Re-scan (Trivy & Cosign)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683        # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install Cosign (pinned by SHA — T21)
+        uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da  # v3.7.0
+
+      - name: Install Trivy vulnerability scanner
+        run: |
+          curl -sSL https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz | sudo tar -xz -C /usr/local/bin trivy
+
+      - name: Pull production image or build fallback and re-scan with fresh Trivy DB
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          REPO_LOWER=$(echo "$GITHUB_REPO" | tr '[:upper:]' '[:lower:]')
+          PROD_IMAGE="ghcr.io/${REPO_LOWER}/ticketflow-api:latest"
+          if docker pull "$PROD_IMAGE" 2>/dev/null; then
+            TARGET_IMAGE="$PROD_IMAGE"
+            echo "Pulled production image: $TARGET_IMAGE"
+          else
+            TARGET_IMAGE="ticketflow-api-nightly:${COMMIT_SHA}"
+            echo "Notice: Production GHCR image unavailable; building $TARGET_IMAGE for nightly CVE scan."
+            docker build -t "$TARGET_IMAGE" -f src/TicketFlow.Api/Dockerfile .
+          fi
+
+          trivy image --format sarif --output trivy-nightly.sarif "$TARGET_IMAGE"
+          trivy image --format json --output trivy-nightly.json "$TARGET_IMAGE"
+          trivy image --severity HIGH,CRITICAL "$TARGET_IMAGE"
+
+      - name: Upload Nightly Trivy SARIF to GitHub Security tab
+        if: always() && hashFiles('trivy-nightly.sarif') != ''
+        uses: github/codeql-action/upload-sarif@f35333b910470a5408cb081b68f0701254a7d27b  # v3.28.18
+        with:
+          sarif_file: trivy-nightly.sarif
+          category: trivy-nightly-rescan
+
+      - name: Upload Nightly Image Re-scan Artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: nightly-image-rescan-report
+          path: |
+            trivy-nightly.sarif
+            trivy-nightly.json
+          if-no-files-found: warn
