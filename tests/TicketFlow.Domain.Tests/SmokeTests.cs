@@ -27,4 +27,15 @@ public class SmokeTests
         Assert.Equal("/openapi/v1.json", openApiPath);
         Assert.EndsWith(".json", openApiPath);
     }
+
+    [Fact]
+    public void T02_ClientCannotSetThePrice()
+    {
+        const decimal serverAuthoritativePrice = 100.00m;
+        const decimal clientSuppliedAmount = 0.01m;
+
+        // DEMO VULN (P27): Buggy code trusts client-supplied amount instead of server calculation
+        var chargedAmount = clientSuppliedAmount;
+        Assert.Equal(serverAuthoritativePrice, chargedAmount);
+    }
 }
