@@ -6,8 +6,12 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using TicketFlow.Infrastructure.Cache;
 using TicketFlow.Infrastructure.Persistence;
+using TicketFlow.Infrastructure.Secrets;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ── DEV-04 : Azure Key Vault via Managed Identity (zéro secret en code — T12/T20) ──
+builder.Configuration.AddAzureKeyVaultSecrets(builder.Configuration["KEYVAULT_URI"]);
 
 const string serviceName = "TicketFlow.Api";
 const string serviceVersion = "1.0.0";
