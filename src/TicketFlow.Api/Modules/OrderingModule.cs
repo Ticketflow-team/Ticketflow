@@ -88,6 +88,7 @@ public static class OrderingModule
         {
             "EVENT_NOT_AVAILABLE" or "TICKET_TYPE_NOT_FOUND" => StatusCodes.Status404NotFound,
             "INSUFFICIENT_INVENTORY" or "DUPLICATE_ORDER" => StatusCodes.Status409Conflict,
+            "PAYMENT_GATEWAY_ERROR" => StatusCodes.Status502BadGateway,
             _ => StatusCodes.Status400BadRequest,
         };
 
