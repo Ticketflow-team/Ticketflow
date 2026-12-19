@@ -113,6 +113,7 @@ app.Use(async (context, next) =>
     await next();
 });
 app.UseMiddleware<FailClosedExceptionMiddleware>();
+app.UseAuthentication();
 app.UseMiddleware<IdempotencyKeyMiddleware>();
 
 // ── Endpoint Prometheus /metrics (P24) ──────────────────────────────────────────
