@@ -74,8 +74,7 @@ public sealed class StrictJwtValidator : IJwtTokenValidator
 
         var headerBytes = Base64UrlHelper.Decode(parts[0]);
         var payloadBytes = Base64UrlHelper.Decode(parts[1]);
-        var signatureBytes = Base64UrlHelper.Decode(parts[2]);
-        if (headerBytes is null || payloadBytes is null || signatureBytes is null)
+        if (headerBytes is null || payloadBytes is null)
         {
             return JwtValidationResult.Failure("MALFORMED_TOKEN", "Token segments contain invalid Base64Url encoding.");
         }
@@ -103,6 +102,12 @@ public sealed class StrictJwtValidator : IJwtTokenValidator
             return JwtValidationResult.Failure(
                 "ALGORITHM_NOT_ALLOWED",
                 "JWT signing algorithm is not in the approved RS256/ES256 allowlist.");
+        }
+
+        var signatureBytes = Base64UrlHelper.Decode(parts[2]);
+        if (signatureBytes is null)
+        {
+            return JwtValidationResult.Failure("MALFORMED_TOKEN", "Token signature contains invalid Base64Url encoding.");
         }
 
         var keys = await _keyProvider.GetSigningKeysAsync(kid, ct).ConfigureAwait(false);
