@@ -15,3 +15,10 @@ dotnet_diagnostic.severity = warning
 # (Methode_Scenario_Resultat). On desactive CA1707 uniquement ici, pas sur src/.
 [tests/**/*.cs]
 dotnet_diagnostic.CA1707.severity = none
+
+# Migrations EF Core : code GENERE par l'outil (dotnet ef), proprietaire C seul.
+# On le marque comme genere → les analyzers Roslyn de style/securite ne s'y appliquent pas,
+# ce qui preserve le "zero warning" (TreatWarningsAsErrors) sans desactiver d'analyseur sur du
+# code ecrit a la main. Le schema reste gouverne par les IEntityTypeConfiguration (code revu).
+[src/TicketFlow.Infrastructure/Persistence/Migrations/*.cs]
+generated_code = true
