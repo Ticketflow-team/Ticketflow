@@ -114,11 +114,12 @@ app.Use(async (context, next) =>
 });
 app.UseMiddleware<FailClosedExceptionMiddleware>();
 app.UseAuthentication();
+app.UseAuthorization();
 app.UseMiddleware<RateLimitingMiddleware>();
 app.UseMiddleware<IdempotencyKeyMiddleware>();
 
 // ── Endpoint Prometheus /metrics (P24) ──────────────────────────────────────────
-app.MapPrometheusScrapingEndpoint();
+app.MapPrometheusScrapingEndpoint().AllowAnonymous();
 
 // ── DEV-07 : Endpoints d'identité (/api/auth/*, /api/me) ────────────────────────
 app.MapIdentityModule();
@@ -133,18 +134,18 @@ app.MapGet("/health", () =>
         environment = app.Environment.EnvironmentName,
         traceId = Activity.Current?.TraceId.ToString()
     });
-}).WithName("HealthCheck");
+}).AllowAnonymous().WithName("HealthCheck");
 
 app.MapGet("/health/liveness", () =>
 {
     healthCheckCounter.Add(1, new KeyValuePair<string, object?>("endpoint", "liveness"));
     return Results.Ok(new { status = "alive" });
-}).WithName("LivenessCheck");
+}).AllowAnonymous().WithName("LivenessCheck");
 
 app.MapGet("/health/readiness", () =>
 {
     healthCheckCounter.Add(1, new KeyValuePair<string, object?>("endpoint", "readiness"));
     return Results.Ok(new { status = "ready" });
-}).WithName("ReadinessCheck");
+}).AllowAnonymous().WithName("ReadinessCheck");
 
 app.Run();

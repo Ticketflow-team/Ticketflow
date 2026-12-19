@@ -1,6 +1,7 @@
 namespace TicketFlow.Api.Modules;
 
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using TicketFlow.Api.Authentication;
 using TicketFlow.Application.Abstractions;
 using TicketFlow.Application.Identity;
@@ -85,6 +86,44 @@ public static class IdentityModule
                 StrictJwtAuthenticationHandler.SchemeName,
                 static _ => { });
 
+        var apiClientId = configuration[$"{KeycloakOptions.SectionName}:{nameof(KeycloakOptions.ApiClientId)}"]
+                          ?? "ticketflow-api";
+
+        services.AddSingleton<IAuthorizationHandler, OrderOwnershipHandler>();
+        services.AddSingleton<IAuthorizationHandler, EventOwnershipHandler>();
+
+        services.AddAuthorization(options =>
+        {
+            // DEV-11 / T05 / T09 : Deny-by-default — every endpoint requires authentication unless AllowAnonymous.
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .Build();
+
+            options.AddPolicy(AuthorizationPolicies.ClientOnly, policy =>
+                policy.RequireAuthenticatedUser()
+                      .RequireAssertion(ctx => HasNormalizedRole(ctx, IdentityConstants.ClientRole, apiClientId)));
+
+            options.AddPolicy(AuthorizationPolicies.OrganizerOnly, policy =>
+                policy.RequireAuthenticatedUser()
+                      .RequireAssertion(ctx => HasNormalizedRole(ctx, IdentityConstants.OrganizerRole, apiClientId)));
+
+            options.AddPolicy(AuthorizationPolicies.ControllerOnly, policy =>
+                policy.RequireAuthenticatedUser()
+                      .RequireAssertion(ctx => HasNormalizedRole(ctx, IdentityConstants.ControllerRole, apiClientId)));
+
+            options.AddPolicy(AuthorizationPolicies.AdminOnly, policy =>
+                policy.RequireAuthenticatedUser()
+                      .RequireAssertion(ctx => HasNormalizedRole(ctx, IdentityConstants.AdminRole, apiClientId)));
+
+            options.AddPolicy(AuthorizationPolicies.ClientOwnsOrder, policy =>
+                policy.RequireAuthenticatedUser()
+                      .AddRequirements(new ResourceOwnershipRequirement()));
+
+            options.AddPolicy(AuthorizationPolicies.OrganizerOwnsEvent, policy =>
+                policy.RequireAuthenticatedUser()
+                      .AddRequirements(new ResourceOwnershipRequirement()));
+        });
+
         return services;
     }
 
@@ -105,7 +144,8 @@ public static class IdentityModule
                 pkceMethod = options.PkceMethod,
                 configured = options.IsConfigured
             });
-        }).WithName("GetOidcConfig");
+        }).AllowAnonymous()
+        .WithName("GetOidcConfig");
 
         // Revokes the caller's token jti in Valkey denylist (T09) when authenticated.
         authGroup.MapPost("/logout", async (
@@ -136,7 +176,8 @@ public static class IdentityModule
             }
 
             return Results.NoContent();
-        }).WithName("Logout");
+        }).RequireAuthorization()
+        .WithName("Logout");
 
         // Current authenticated user profile (ProfileDto from DEV-01 §7).
         app.MapGet("/api/me", (HttpContext httpContext, ICurrentUser currentUser) =>
@@ -148,10 +189,20 @@ public static class IdentityModule
 
             return Results.Ok(IdentityConstants.ToProfileDto(currentUser));
         })
+        .RequireAuthorization()
         .WithTags("Identity")
         .WithName("GetCurrentProfile");
 
         return app;
+    }
+
+    private static bool HasNormalizedRole(
+        AuthorizationHandlerContext context,
+        string requiredRole,
+        string apiClientId)
+    {
+        var roles = KeycloakClaimsExtractor.ExtractRoles(context.User, apiClientId);
+        return roles.Contains(requiredRole, StringComparer.OrdinalIgnoreCase);
     }
 
     private static IResult UnauthorizedProblem(PathString path)
