@@ -58,6 +58,10 @@ public static class IdentityModule
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
         services.AddSingleton<IMfaAssuranceEvaluator, MfaAssuranceEvaluator>();
+        services.AddHttpClient<IHibpPasswordChecker, HibpPwnedPasswordChecker>(static client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(5);
+        });
 
         services.AddHttpClient("keycloak-jwks", static client =>
         {
