@@ -74,7 +74,7 @@ public class StrictJwtValidatorTests
         return $"{unsigned}.{Base64UrlEncode(sig)}";
     }
 
-    private static object ValidPayload(long? exp = null, string? iss = null, object? aud = null, string? sub = "user-001", string? jti = "jti-001", long? nbf = null)
+    private static Dictionary<string, object?> ValidPayload(long? exp = null, string? iss = null, object? aud = null, string? sub = "user-001", string? jti = "jti-001", long? nbf = null)
     {
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var dict = new Dictionary<string, object?>
