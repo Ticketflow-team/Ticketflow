@@ -4,10 +4,13 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using TicketFlow.Application.Abstractions;
+using TicketFlow.Infrastructure.Identity;
 
 /// <summary>
-/// Middleware d'idempotence obligatoire sur les écritures financières (DEV-06 / T03).
+/// Middleware d'idempotence obligatoire sur les écritures financières (DEV-06 / T03 ; durci DEV-15).
 /// Exige l'en-tête Idempotency-Key (sinon 400 ProblemDetails) et s'appuie sur IIdempotencyStore (Valkey).
+/// DEV-15 : la clé de cache est scoppée par utilisateur (anti-fuite inter-clients) et le rejeu
+/// restitue le code HTTP d'origine (ex. 201).
 /// </summary>
 public sealed class IdempotencyKeyMiddleware
 {
@@ -58,13 +61,20 @@ public sealed class IdempotencyKeyMiddleware
             return;
         }
 
-        var cacheKey = $"{context.Request.Path}:{keyValues.ToString().Trim()}";
+        // DEV-15 : scope de la clé par utilisateur authentifié — empêche qu'un client rejoue la
+        // réponse en cache d'un AUTRE client ayant utilisé la même Idempotency-Key (fuite inter-clients).
+        var userId = KeycloakClaimsExtractor.ExtractUserId(context.User) ?? "anonymous";
+        var cacheKey = $"{userId}:{context.Request.Path}:{keyValues.ToString().Trim()}";
+
         var cachedJson = await idempotencyStore.GetStoredResponseAsync(cacheKey, context.RequestAborted);
         if (!string.IsNullOrEmpty(cachedJson))
         {
-            context.Response.StatusCode = StatusCodes.Status200OK;
+            // DEV-15 : rejeu — on restitue le code HTTP d'origine (ex. 201), pas un 200 fixe.
+            var cached = JsonSerializer.Deserialize<CachedResponse>(cachedJson);
+            context.Response.StatusCode = cached?.Status ?? StatusCodes.Status200OK;
             context.Response.ContentType = "application/json";
-            await context.Response.WriteAsync(cachedJson, context.RequestAborted);
+            context.Response.Headers["Idempotent-Replayed"] = "true";
+            await context.Response.WriteAsync(cached?.Body ?? string.Empty, context.RequestAborted);
             return;
         }
 
@@ -97,8 +107,10 @@ public sealed class IdempotencyKeyMiddleware
             buffer.Position = 0;
             if (context.Response.StatusCode is >= 200 and < 300)
             {
+                // DEV-15 : on mémorise le code HTTP + le corps pour pouvoir rejouer à l'identique.
                 var responseBody = Encoding.UTF8.GetString(buffer.ToArray());
-                await idempotencyStore.SaveResponseAsync(cacheKey, responseBody, KeyTtl, context.RequestAborted);
+                var envelope = JsonSerializer.Serialize(new CachedResponse(context.Response.StatusCode, responseBody));
+                await idempotencyStore.SaveResponseAsync(cacheKey, envelope, KeyTtl, context.RequestAborted);
             }
 
             buffer.Position = 0;
@@ -121,4 +133,7 @@ public sealed class IdempotencyKeyMiddleware
         return path.Equals("/api/orders", StringComparison.OrdinalIgnoreCase) ||
                path.EndsWith("/refund", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>Réponse mémorisée pour le rejeu idempotent (DEV-15) : code HTTP + corps JSON.</summary>
+    private sealed record CachedResponse(int Status, string Body);
 }
