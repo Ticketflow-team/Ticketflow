@@ -4,6 +4,7 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using TicketFlow.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -63,6 +64,16 @@ builder.Services.AddOpenTelemetry()
             logging.AddOtlpExporter();
         }
     });
+
+// ── DEV-02 : Persistance EF Core + PostgreSQL 16 ────────────────────────────────
+// Chaine de connexion lue depuis l'environnement (ConnectionStrings:Default) — en staging/prod
+// via Azure Key Vault (Managed Identity), jamais commitee. Enregistrement conditionnel tant que
+// l'app reste un squelette : /health ne doit pas dependre de la base.
+var dbConnectionString = builder.Configuration.GetConnectionString("Default");
+if (!string.IsNullOrWhiteSpace(dbConnectionString))
+{
+    builder.Services.AddPersistence(dbConnectionString);
+}
 
 // Configuration OpenAPI pour la découverte des endpoints (DAST P19)
 builder.Services.AddOpenApi();
