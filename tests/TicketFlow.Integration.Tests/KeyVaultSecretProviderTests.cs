@@ -33,24 +33,23 @@ public class KeyVaultSecretProviderTests
     [Fact]
     public void AddAzureKeyVaultSecrets_SkipsWhenVaultUriIsEmpty()
     {
-        var builder = new ConfigurationBuilder();
+        var builder = new TestConfigurationBuilder();
         builder.AddAzureKeyVaultSecrets(null);
         builder.AddAzureKeyVaultSecrets("   ");
 
-        var config = builder.Build();
-        Assert.Empty(config.AsEnumerable());
+        Assert.Empty(builder.Sources);
     }
 
     [Fact]
     public void AddAzureKeyVaultSecrets_RejectsNonHttpsUri_FailClosed()
     {
-        var builder = new ConfigurationBuilder();
+        var builder = new TestConfigurationBuilder();
         Assert.Throws<ArgumentException>(() =>
             builder.AddAzureKeyVaultSecrets("http://kv-ticketflow-dev.vault.azure.net"));
     }
 
     [Fact]
-    public void AddAzureKeyVaultSecrets_LoadsIntoConfigurationBuilder()
+    public void AzureKeyVaultConfigurationProvider_LoadsSecretsIntoProvider()
     {
         using var handler = new StubKeyVaultHandler();
         Environment.SetEnvironmentVariable("IDENTITY_ENDPOINT", "http://127.0.0.1:41234/msi/token");
@@ -58,18 +57,38 @@ public class KeyVaultSecretProviderTests
 
         try
         {
-            var builder = new ConfigurationBuilder();
+            var builder = new TestConfigurationBuilder();
             builder.AddAzureKeyVaultSecrets("https://kv-ticketflow-dev.vault.azure.net", handler);
-            var config = builder.Build();
 
-            Assert.Equal("Host=pg;Database=ticketflow", config["ConnectionStrings:Default"]);
-            Assert.Equal("test-stripe-secret-placeholder", config["Stripe:SecretKey"]);
+            Assert.Single(builder.Sources);
+            var provider = builder.Sources[0].Build(builder);
+            provider.Load();
+
+            Assert.True(provider.TryGet("ConnectionStrings:Default", out var dbConn));
+            Assert.Equal("Host=pg;Database=ticketflow", dbConn);
+
+            Assert.True(provider.TryGet("Stripe:SecretKey", out var stripeKey));
+            Assert.Equal("test-stripe-secret-placeholder", stripeKey);
         }
         finally
         {
             Environment.SetEnvironmentVariable("IDENTITY_ENDPOINT", null);
             Environment.SetEnvironmentVariable("IDENTITY_HEADER", null);
         }
+    }
+
+    private sealed class TestConfigurationBuilder : IConfigurationBuilder
+    {
+        public IDictionary<string, object> Properties { get; } = new Dictionary<string, object>();
+        public IList<IConfigurationSource> Sources { get; } = [];
+
+        public IConfigurationBuilder Add(IConfigurationSource source)
+        {
+            Sources.Add(source);
+            return this;
+        }
+
+        public IConfigurationRoot Build() => throw new NotSupportedException();
     }
 
     private sealed class StubKeyVaultHandler : HttpMessageHandler
