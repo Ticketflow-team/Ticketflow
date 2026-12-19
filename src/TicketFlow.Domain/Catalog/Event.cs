@@ -12,4 +12,31 @@ public sealed class Event : BaseEntity
     public EventStatus Status { get; set; } = EventStatus.Draft;
 
     public ICollection<TicketType> TicketTypes { get; init; } = [];
+
+    public Result Publish()
+    {
+        if (Status != EventStatus.Draft)
+        {
+            return Result.Fail("EVENT_INVALID_STATE", $"Cannot publish event in state {Status}.");
+        }
+
+        if (string.IsNullOrWhiteSpace(Title))
+        {
+            return Result.Fail("EVENT_TITLE_REQUIRED", "Event title is required before publishing.");
+        }
+
+        Status = EventStatus.Published;
+        return Result.Ok();
+    }
+
+    public Result Cancel()
+    {
+        if (Status == EventStatus.Cancelled)
+        {
+            return Result.Fail("EVENT_ALREADY_CANCELLED", "Event is already cancelled.");
+        }
+
+        Status = EventStatus.Cancelled;
+        return Result.Ok();
+    }
 }
