@@ -551,16 +551,16 @@
     "localizationTexts":  {
 
                           },
-    "webAuthnPolicyRpEntityName":  "keycloak",
+    "webAuthnPolicyRpEntityName":  "TicketFlow Guardian",
     "webAuthnPolicySignatureAlgorithms":  [
                                               "ES256",
                                               "RS256"
                                           ],
-    "webAuthnPolicyRpId":  "",
+    "webAuthnPolicyRpId":  "localhost",
     "webAuthnPolicyAttestationConveyancePreference":  "not specified",
     "webAuthnPolicyAuthenticatorAttachment":  "not specified",
-    "webAuthnPolicyRequireResidentKey":  "not specified",
-    "webAuthnPolicyUserVerificationRequirement":  "not specified",
+    "webAuthnPolicyRequireResidentKey":  "Yes",
+    "webAuthnPolicyUserVerificationRequirement":  "required",
     "webAuthnPolicyCreateTimeout":  0,
     "webAuthnPolicyAvoidSameAuthenticatorRegister":  false,
     "webAuthnPolicyAcceptableAaguids":  [
@@ -569,16 +569,16 @@
     "webAuthnPolicyExtraOrigins":  [
 
                                    ],
-    "webAuthnPolicyPasswordlessRpEntityName":  "keycloak",
+    "webAuthnPolicyPasswordlessRpEntityName":  "TicketFlow Guardian",
     "webAuthnPolicyPasswordlessSignatureAlgorithms":  [
                                                           "ES256",
                                                           "RS256"
                                                       ],
-    "webAuthnPolicyPasswordlessRpId":  "",
+    "webAuthnPolicyPasswordlessRpId":  "localhost",
     "webAuthnPolicyPasswordlessAttestationConveyancePreference":  "not specified",
     "webAuthnPolicyPasswordlessAuthenticatorAttachment":  "not specified",
-    "webAuthnPolicyPasswordlessRequireResidentKey":  "not specified",
-    "webAuthnPolicyPasswordlessUserVerificationRequirement":  "not specified",
+    "webAuthnPolicyPasswordlessRequireResidentKey":  "Yes",
+    "webAuthnPolicyPasswordlessUserVerificationRequirement":  "required",
     "webAuthnPolicyPasswordlessCreateTimeout":  0,
     "webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister":  false,
     "webAuthnPolicyPasswordlessAcceptableAaguids":  [

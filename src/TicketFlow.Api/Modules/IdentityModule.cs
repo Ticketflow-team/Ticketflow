@@ -57,6 +57,7 @@ public static class IdentityModule
         services.AddKeycloakOptions(configuration);
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
+        services.AddSingleton<IMfaAssuranceEvaluator, MfaAssuranceEvaluator>();
 
         services.AddHttpClient("keycloak-jwks", static client =>
         {
