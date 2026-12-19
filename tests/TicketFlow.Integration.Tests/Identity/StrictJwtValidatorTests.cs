@@ -52,7 +52,7 @@ public class StrictJwtValidatorTests
 
         if (alg == "none")
         {
-            return $"{unsigned}.x";
+            return $"{unsigned}.c2ln";
         }
 
         var sig = rsa.SignData(Encoding.ASCII.GetBytes(unsigned), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
