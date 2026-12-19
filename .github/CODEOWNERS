@@ -1,7 +1,37 @@
-*                           @Ticketflow-team/code-owners
-# /.github/                 @someone2042
-# /src/TicketFlow.Api/      @0xRizki @Mouad-sk
-# /src/TicketFlow.Domain/   @0xRizki
-# /src/TicketFlow.Guardian/ @someone2042
-# /policies/                @someone2042
-/tests/ai-redteam/        @Amine-iD
+*                                           @Ticketflow-team/code-owners
+
+# DevSecOps Pipeline & Policies
+/.github/                                   @someone2042
+/policies/                                  @someone2042
+/infra/                                     @someone2042
+/src/TicketFlow.Guardian/                   @someone2042
+/tests/ai-redteam/                          @Amine-iD
+
+# Vertical Slice Ownership (DEV-01 §4.2 — A=@0xRizki, B=@Mouad-sk, C=@someone2042, D=@Amine-iD)
+/src/TicketFlow.Domain/Common/              @someone2042
+/src/TicketFlow.Domain/Catalog/             @0xRizki
+/src/TicketFlow.Domain/Ordering/            @0xRizki
+/src/TicketFlow.Domain/Audit/               @0xRizki
+/src/TicketFlow.Domain/Ticketing/           @Amine-iD
+/src/TicketFlow.Domain/Fraud/               @Amine-iD
+/src/TicketFlow.Domain/Identity/            @Mouad-sk
+
+/src/TicketFlow.Application/Abstractions/   @0xRizki @someone2042
+/src/TicketFlow.Application/Catalog/        @0xRizki
+/src/TicketFlow.Application/Ordering/       @0xRizki
+/src/TicketFlow.Application/Admin/          @0xRizki
+/src/TicketFlow.Application/Identity/       @Mouad-sk
+/src/TicketFlow.Application/Ticketing/      @Amine-iD
+/src/TicketFlow.Application/Ai/             @Amine-iD
+
+/src/TicketFlow.Infrastructure/Persistence/ @someone2042
+/src/TicketFlow.Infrastructure/Cache/       @someone2042
+/src/TicketFlow.Infrastructure/Secrets/     @someone2042
+/src/TicketFlow.Infrastructure/Payments/    @0xRizki
+/src/TicketFlow.Infrastructure/Identity/    @Mouad-sk
+/src/TicketFlow.Infrastructure/Ticketing/   @Amine-iD
+/src/TicketFlow.Infrastructure/Ai/          @Amine-iD
+
+/src/TicketFlow.Api/Program.cs              @someone2042
+/src/TicketFlow.Api/Middleware/             @someone2042
+/src/TicketFlow.Web/                        @Mouad-sk

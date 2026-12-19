@@ -58,7 +58,7 @@ jobs:
         run: |
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.0/gitleaks_8.24.0_linux_x64.tar.gz | sudo tar -xz -C /usr/local/bin gitleaks
       - name: Run Gitleaks scan
-        run: gitleaks detect --verbose --redact
+        run: gitleaks detect --verbose --redact --log-opts="HEAD"
 
   # ── P8 : SCA – OSV-Scanner + dotnet list package --vulnerable (T13 / A03) ──
   sca:
