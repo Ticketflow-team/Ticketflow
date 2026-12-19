@@ -4,6 +4,7 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using TicketFlow.Infrastructure.Cache;
 using TicketFlow.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -73,6 +74,15 @@ var dbConnectionString = builder.Configuration.GetConnectionString("Default");
 if (!string.IsNullOrWhiteSpace(dbConnectionString))
 {
     builder.Services.AddPersistence(dbConnectionString);
+}
+
+// ── DEV-03 : Cache Valkey (idempotence, rate-limit, denylist jti) ───────────────
+// Chaine de connexion Valkey depuis l'environnement (ConnectionStrings:Cache). Enregistrement
+// conditionnel, comme la persistance : /health ne doit pas dependre du cache.
+var cacheConnectionString = builder.Configuration.GetConnectionString("Cache");
+if (!string.IsNullOrWhiteSpace(cacheConnectionString))
+{
+    builder.Services.AddCache(cacheConnectionString);
 }
 
 // Configuration OpenAPI pour la découverte des endpoints (DAST P19)
