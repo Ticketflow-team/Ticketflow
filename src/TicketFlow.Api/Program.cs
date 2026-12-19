@@ -4,6 +4,7 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using TicketFlow.Api.Middleware;
 using TicketFlow.Infrastructure.Cache;
 using TicketFlow.Infrastructure.Persistence;
 using TicketFlow.Infrastructure.Secrets;
@@ -89,7 +90,8 @@ if (!string.IsNullOrWhiteSpace(cacheConnectionString))
     builder.Services.AddCache(cacheConnectionString);
 }
 
-// Configuration OpenAPI pour la découverte des endpoints (DAST P19)
+// ── DEV-06 : ProblemDetails RFC 9457 (fail-closed) & OpenAPI ────────────────────
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -99,13 +101,15 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging") 
     app.MapOpenApi();
 }
 
-// ── T08 : Corrélation des traces & journaux d'audit ─────────────────────────────
+// ── T08 & DEV-06 : Corrélation, Fail-Closed ProblemDetails & Idempotence ─────────
 app.Use(async (context, next) =>
 {
     var traceId = Activity.Current?.TraceId.ToString() ?? context.TraceIdentifier;
     context.Response.Headers["X-Trace-Id"] = traceId;
     await next();
 });
+app.UseMiddleware<FailClosedExceptionMiddleware>();
+app.UseMiddleware<IdempotencyKeyMiddleware>();
 
 // ── Endpoint Prometheus /metrics (P24) ──────────────────────────────────────────
 app.MapPrometheusScrapingEndpoint();
