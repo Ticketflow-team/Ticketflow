@@ -98,6 +98,9 @@ builder.Services.AddOpenApi();
 // ── DEV-07 : Identity (Keycloak OIDC/PKCE options, ICurrentUser) ────────────────
 builder.Services.AddIdentityModule(builder.Configuration);
 
+// ── DEV-12 : Catalogue public (recherche/détail d'événements, UC2) ──────────────
+builder.Services.AddCatalogModule();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging") || app.Environment.IsEnvironment("Preview"))
@@ -123,6 +126,9 @@ app.MapPrometheusScrapingEndpoint().AllowAnonymous();
 
 // ── DEV-07 : Endpoints d'identité (/api/auth/*, /api/me) ────────────────────────
 app.MapIdentityModule();
+
+// ── DEV-12 : Endpoints catalogue public (/api/events, /api/events/{id}) ──────────
+app.MapCatalogModule();
 
 // ── Endpoints de santé (readiness/liveness) — P1, P12 & P18 ───────────────────
 app.MapGet("/health", () =>

@@ -515,3 +515,9 @@ dast-reports/
 defectdojo-reports/
 defectdojo-sync-manifest.json
 defectdojo-sync-summary.md
+
+# Security audit reports (rapports d'audit de securite — archivage local, non versionne)
+/security-audit-reports/
+
+# Preuves visuelles locales (captures/sorties rendues) — non versionne
+/images/
