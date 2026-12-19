@@ -101,6 +101,9 @@ builder.Services.AddIdentityModule(builder.Configuration);
 // ── DEV-12 : Catalogue public (recherche/détail d'événements, UC2) ──────────────
 builder.Services.AddCatalogModule();
 
+// ── DEV-14 : Commandes (panier + montant recalculé serveur, UC3) ────────────────
+builder.Services.AddOrderingModule();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging") || app.Environment.IsEnvironment("Preview"))
@@ -129,6 +132,9 @@ app.MapIdentityModule();
 
 // ── DEV-12 : Endpoints catalogue public (/api/events, /api/events/{id}) ──────────
 app.MapCatalogModule();
+
+// ── DEV-14 : Endpoints commandes (/api/orders) ──────────────────────────────────
+app.MapOrderingModule();
 
 // ── Endpoints de santé (readiness/liveness) — P1, P12 & P18 ───────────────────
 app.MapGet("/health", () =>
