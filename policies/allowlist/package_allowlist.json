@@ -29,6 +29,8 @@
       "Microsoft.EntityFrameworkCore.Design",
       "StackExchange.Redis",
       "RESPite",
+      "Stripe.net",
+      "Newtonsoft.Json",
       "QRCoder",
       "Serilog",
       "Serilog.AspNetCore",

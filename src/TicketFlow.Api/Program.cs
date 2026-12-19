@@ -7,6 +7,7 @@ using OpenTelemetry.Trace;
 using TicketFlow.Api.Middleware;
 using TicketFlow.Api.Modules;
 using TicketFlow.Infrastructure.Cache;
+using TicketFlow.Infrastructure.Payments;
 using TicketFlow.Infrastructure.Persistence;
 using TicketFlow.Infrastructure.Secrets;
 
@@ -103,6 +104,9 @@ builder.Services.AddCatalogModule();
 
 // ── DEV-14 : Commandes (panier + montant recalculé serveur, UC3) ────────────────
 builder.Services.AddOrderingModule();
+
+// ── DEV-16 : Passerelle de paiement (Stripe test si clé configurée, sinon fake) ─
+builder.Services.AddPayments(builder.Configuration["Stripe:SecretKey"]);
 
 var app = builder.Build();
 

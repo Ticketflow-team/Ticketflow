@@ -17,13 +17,16 @@ public sealed class CreateOrderHandler : ICreateOrderHandler
 {
     private readonly IAppDbContext _db;
     private readonly IClock _clock;
+    private readonly IPaymentGateway _paymentGateway;
 
-    public CreateOrderHandler(IAppDbContext db, IClock clock)
+    public CreateOrderHandler(IAppDbContext db, IClock clock, IPaymentGateway paymentGateway)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(paymentGateway);
         _db = db;
         _clock = clock;
+        _paymentGateway = paymentGateway;
     }
 
     public async Task<Result<OrderDto>> HandleAsync(CreateOrderCommand command, CancellationToken ct = default)
@@ -90,6 +93,21 @@ public sealed class CreateOrderHandler : ICreateOrderHandler
             return Result.Fail<OrderDto>(total.ErrorCode!, total.Error!);
         }
 
+        // 5. Créer le PaymentIntent (montant serveur), idempotent, et l'attacher à la commande (DEV-16).
+        var intent = await _paymentGateway
+            .CreatePaymentIntentAsync(order.AmountCents, order.Currency, order.Id, command.IdempotencyKey, ct)
+            .ConfigureAwait(false);
+        if (intent.IsFailure)
+        {
+            return Result.Fail<OrderDto>(intent.ErrorCode!, intent.Error!);
+        }
+
+        var attached = order.AttachPaymentIntent(intent.Value!.PaymentIntentId);
+        if (attached.IsFailure)
+        {
+            return Result.Fail<OrderDto>(attached.ErrorCode!, attached.Error!);
+        }
+
         _db.Orders.Add(order);
 
         try
@@ -102,13 +120,13 @@ public sealed class CreateOrderHandler : ICreateOrderHandler
             return Result.Fail<OrderDto>("DUPLICATE_ORDER", "An order with this Idempotency-Key already exists.");
         }
 
-        // clientSecret null tant que Stripe n'est pas branché (DEV-16).
+        // clientSecret renvoyé au client pour confirmer le paiement côté Stripe (DEV-16).
         return Result.Ok(new OrderDto(
             order.Id,
             order.Status.ToString(),
             order.AmountCents,
             order.Currency,
-            null,
+            intent.Value.ClientSecret,
             order.CreatedAt));
     }
 }

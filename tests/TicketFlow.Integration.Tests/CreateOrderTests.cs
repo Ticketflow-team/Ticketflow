@@ -6,6 +6,7 @@ using TicketFlow.Application.Contracts;
 using TicketFlow.Application.Ordering;
 using TicketFlow.Domain.Catalog;
 using TicketFlow.Domain.Ordering;
+using TicketFlow.Infrastructure.Payments;
 
 /// <summary>
 /// Tests d'intégration DEV-14 (création de commande, montant recalculé serveur) contre PostgreSQL.
@@ -40,7 +41,7 @@ public sealed class CreateOrderTests : IClassFixture<PostgresFixture>
             Items: [new OrderLineDto(ga.Id, 2), new OrderLineDto(vip.Id, 1)],
             IdempotencyKey: Guid.NewGuid().ToString("N"));
 
-        var handler = new CreateOrderHandler(ctx, new TestClock());
+        var handler = new CreateOrderHandler(ctx, new TestClock(), new FakePaymentGateway());
         var result = await handler.HandleAsync(command);
 
         Assert.True(result.IsSuccess, result.Error);
@@ -48,13 +49,15 @@ public sealed class CreateOrderTests : IClassFixture<PostgresFixture>
         Assert.Equal(10_000, result.Value!.AmountCents);
         Assert.Equal("MAD", result.Value.Currency);
         Assert.Equal("Pending", result.Value.Status);
-        Assert.Null(result.Value.ClientSecret); // Stripe branché en DEV-16
+        // DEV-16 : un clientSecret est désormais renvoyé (PaymentIntent créé via la passerelle).
+        Assert.False(string.IsNullOrWhiteSpace(result.Value.ClientSecret));
 
-        // La commande est bien persistée avec le montant serveur et les 2 lignes.
+        // La commande est bien persistée avec le montant serveur, les 2 lignes et le PaymentIntent.
         var persisted = await ctx.Orders.AsNoTracking().Include(o => o.Items).SingleAsync(o => o.Id == result.Value.Id);
         Assert.Equal(10_000, persisted.AmountCents);
         Assert.Equal(2, persisted.Items.Count);
         Assert.Equal(OrderStatus.Pending, persisted.Status);
+        Assert.False(string.IsNullOrWhiteSpace(persisted.PaymentIntentId)); // PaymentIntent attaché (T03/T04)
 
         await tx.RollbackAsync();
     }
@@ -73,7 +76,7 @@ public sealed class CreateOrderTests : IClassFixture<PostgresFixture>
         await ctx.SaveChangesAsync();
 
         var command = new CreateOrderCommand("buyer-1", ev.Id, [new OrderLineDto(tt.Id, 5)], Guid.NewGuid().ToString("N"));
-        var result = await new CreateOrderHandler(ctx, new TestClock()).HandleAsync(command);
+        var result = await new CreateOrderHandler(ctx, new TestClock(), new FakePaymentGateway()).HandleAsync(command);
 
         Assert.True(result.IsFailure);
         Assert.Equal("INSUFFICIENT_INVENTORY", result.ErrorCode);
@@ -95,7 +98,7 @@ public sealed class CreateOrderTests : IClassFixture<PostgresFixture>
         await ctx.SaveChangesAsync();
 
         var command = new CreateOrderCommand("buyer-1", ev.Id, [new OrderLineDto(tt.Id, 1)], Guid.NewGuid().ToString("N"));
-        var result = await new CreateOrderHandler(ctx, new TestClock()).HandleAsync(command);
+        var result = await new CreateOrderHandler(ctx, new TestClock(), new FakePaymentGateway()).HandleAsync(command);
 
         Assert.True(result.IsFailure);
         Assert.Equal("EVENT_NOT_AVAILABLE", result.ErrorCode);
