@@ -19,6 +19,7 @@
 /src/TicketFlow.Application/Abstractions/   @0xRizki @someone2042
 /src/TicketFlow.Application/Catalog/        @0xRizki
 /src/TicketFlow.Application/Ordering/       @0xRizki
+/src/TicketFlow.Application/Webhooks/       @0xRizki
 /src/TicketFlow.Application/Admin/          @0xRizki
 /src/TicketFlow.Application/Identity/       @Mouad-sk
 /src/TicketFlow.Application/Ticketing/      @Amine-iD

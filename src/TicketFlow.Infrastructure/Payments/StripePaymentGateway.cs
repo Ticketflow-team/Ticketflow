@@ -1,22 +1,26 @@
 namespace TicketFlow.Infrastructure.Payments;
 
 using Stripe;
-using TicketFlow.Application.Ordering;
+using TicketFlow.Application.Abstractions;
 using TicketFlow.Domain.Common;
 
 /// <summary>
-/// Passerelle Stripe réelle (DEV-16 / UC4). Crée un PaymentIntent idempotent (clé passée à Stripe)
-/// pour un montant calculé serveur, et renvoie son clientSecret. La clé secrète est injectée
-/// (jamais en dur, jamais commitée). Les erreurs Stripe sont converties en <see cref="Result"/>.
+/// Passerelle Stripe réelle (DEV-16/17). Crée un PaymentIntent idempotent (clé passée à Stripe) et
+/// vérifie les webhooks via <see cref="EventUtility.ConstructEvent(string, string, string, long, bool)"/>
+/// (HMAC temps constant + fenêtre 5 min). Clés injectées (jamais en dur, jamais commitées).
 /// </summary>
 public sealed class StripePaymentGateway : IPaymentGateway
 {
-    private readonly string _secretKey;
+    private const string PaymentSucceeded = "payment_intent.succeeded";
 
-    public StripePaymentGateway(string secretKey)
+    private readonly string _secretKey;
+    private readonly string? _webhookSecret;
+
+    public StripePaymentGateway(string secretKey, string? webhookSecret)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(secretKey);
         _secretKey = secretKey;
+        _webhookSecret = webhookSecret;
     }
 
     public async Task<Result<PaymentIntentResult>> CreatePaymentIntentAsync(
@@ -57,4 +61,35 @@ public sealed class StripePaymentGateway : IPaymentGateway
                 $"Stripe error: {ex.StripeError?.Message ?? ex.Message}");
         }
     }
+
+    public WebhookVerification VerifyWebhook(string rawPayload, string signatureHeader)
+    {
+        if (string.IsNullOrWhiteSpace(_webhookSecret))
+        {
+            return Invalid;
+        }
+
+        try
+        {
+            // ConstructEvent vérifie la signature HMAC + la fenêtre (300 s par défaut) et lève si invalide.
+            // throwOnApiVersionMismatch:false → un vrai webhook dont la version API diffère reste accepté.
+            var evt = EventUtility.ConstructEvent(rawPayload, signatureHeader, _webhookSecret, throwOnApiVersionMismatch: false);
+
+            if (evt.Type == PaymentSucceeded && evt.Data.Object is PaymentIntent intent)
+            {
+                intent.Metadata.TryGetValue("order_id", out var orderIdRaw);
+                var orderId = Guid.TryParse(orderIdRaw, out var parsed) ? parsed : (Guid?)null;
+                return new WebhookVerification(true, evt.Id, evt.Type, intent.Amount, intent.Currency, orderId);
+            }
+
+            return new WebhookVerification(true, evt.Id, evt.Type, 0, string.Empty, null);
+        }
+        catch (StripeException)
+        {
+            // Signature invalide, payload malformé, ou timestamp hors tolérance.
+            return Invalid;
+        }
+    }
+
+    private static WebhookVerification Invalid => new(false, null, null, 0, string.Empty, null);
 }

@@ -105,8 +105,13 @@ builder.Services.AddCatalogModule();
 // ── DEV-14 : Commandes (panier + montant recalculé serveur, UC3) ────────────────
 builder.Services.AddOrderingModule();
 
-// ── DEV-16 : Passerelle de paiement (Stripe test si clé configurée, sinon fake) ─
-builder.Services.AddPayments(builder.Configuration["Stripe:SecretKey"]);
+// ── DEV-16/17 : Passerelle de paiement (Stripe test si clé configurée, sinon fake) ─
+builder.Services.AddPayments(
+    builder.Configuration["Stripe:SecretKey"],
+    builder.Configuration["Stripe:WebhookSecret"]);
+
+// ── DEV-17 : Webhook PSP (vérification HMAC + dédup + réconciliation) ────────────
+builder.Services.AddWebhooksModule();
 
 var app = builder.Build();
 
@@ -139,6 +144,7 @@ app.MapCatalogModule();
 
 // ── DEV-14 : Endpoints commandes (/api/orders) ──────────────────────────────────
 app.MapOrderingModule();
+app.MapWebhooksModule();
 
 // ── Endpoints de santé (readiness/liveness) — P1, P12 & P18 ───────────────────
 app.MapGet("/health", () =>
