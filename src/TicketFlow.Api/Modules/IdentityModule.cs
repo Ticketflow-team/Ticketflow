@@ -1,5 +1,7 @@
 namespace TicketFlow.Api.Modules;
 
+using Microsoft.AspNetCore.Authentication;
+using TicketFlow.Api.Authentication;
 using TicketFlow.Application.Abstractions;
 using TicketFlow.Application.Identity;
 using TicketFlow.Infrastructure.Identity;
@@ -55,6 +57,28 @@ public static class IdentityModule
         services.AddKeycloakOptions(configuration);
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
+
+        services.AddHttpClient("keycloak-jwks", static client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+        services.AddSingleton<IJwksKeyProvider>(static sp =>
+        {
+            var factory = sp.GetRequiredService<IHttpClientFactory>();
+            var options = sp.GetRequiredService<KeycloakOptions>();
+            return new KeycloakJwksKeyProvider(factory.CreateClient("keycloak-jwks"), options);
+        });
+        services.AddScoped<IJwtTokenValidator>(static sp =>
+            new StrictJwtValidator(
+                sp.GetRequiredService<IJwksKeyProvider>(),
+                sp.GetRequiredService<KeycloakOptions>(),
+                sp.GetService<ITokenDenylist>()));
+
+        services
+            .AddAuthentication(StrictJwtAuthenticationHandler.SchemeName)
+            .AddScheme<AuthenticationSchemeOptions, StrictJwtAuthenticationHandler>(
+                StrictJwtAuthenticationHandler.SchemeName,
+                static _ => { });
 
         return services;
     }
