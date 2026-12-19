@@ -3,7 +3,7 @@
     "realm":  "ticketflow",
     "notBefore":  0,
     "defaultSignatureAlgorithm":  "RS256",
-    "revokeRefreshToken":  false,
+    "revokeRefreshToken":  true,
     "refreshTokenMaxReuse":  0,
     "accessTokenLifespan":  300,
     "accessTokenLifespanForImplicitFlow":  900,
@@ -118,6 +118,17 @@
                                     "id":  "e6453527-8d6e-4aef-8992-029bd1651a52",
                                     "name":  "organizer",
                                     "description":  "",
+                                    "composite":  false,
+                                    "clientRole":  false,
+                                    "containerId":  "c16bb10b-e41d-4f88-a185-9f5a89e8725d",
+                                    "attributes":  {
+
+                                                   }
+                                },
+                                {
+                                    "id":  "f9c2a4d0-6f0f-4b5a-9b8a-000000000001",
+                                    "name":  "controller",
+                                    "description":  "Ticket validation controller role (UC6)",
                                     "composite":  false,
                                     "clientRole":  false,
                                     "containerId":  "c16bb10b-e41d-4f88-a185-9f5a89e8725d",
@@ -1037,7 +1048,22 @@
                                                                },
                         "fullScopeAllowed":  true,
                         "nodeReRegistrationTimeout":  -1,
-                        "defaultClientScopes":  [
+                        "protocolMappers":  [
+                                                {
+                                                    "id":  "f9c2a4d0-6f0f-4b5a-9b8a-000000000002",
+                                                    "name":  "ticketflow-api-audience",
+                                                    "protocol":  "openid-connect",
+                                                    "protocolMapper":  "oidc-audience-mapper",
+                                                    "consentRequired":  false,
+                                                    "config":  {
+                                                                   "included.client.audience":  "ticketflow-api",
+                                                                   "id.token.claim":  "false",
+                                                                   "access.token.claim":  "true",
+                                                                   "introspection.token.claim":  "true"
+                                                               }
+                                                }
+                                            ],
+                       "defaultClientScopes":  [
                                                     "web-origins",
                                                     "acr",
                                                     "profile",

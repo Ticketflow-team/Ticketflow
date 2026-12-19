@@ -5,6 +5,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using TicketFlow.Api.Middleware;
+using TicketFlow.Api.Modules;
 using TicketFlow.Infrastructure.Cache;
 using TicketFlow.Infrastructure.Persistence;
 using TicketFlow.Infrastructure.Secrets;
@@ -94,6 +95,9 @@ if (!string.IsNullOrWhiteSpace(cacheConnectionString))
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
+// ── DEV-07 : Identity (Keycloak OIDC/PKCE options, ICurrentUser) ────────────────
+builder.Services.AddIdentityModule(builder.Configuration);
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging") || app.Environment.IsEnvironment("Preview"))
@@ -113,6 +117,9 @@ app.UseMiddleware<IdempotencyKeyMiddleware>();
 
 // ── Endpoint Prometheus /metrics (P24) ──────────────────────────────────────────
 app.MapPrometheusScrapingEndpoint();
+
+// ── DEV-07 : Endpoints d'identité (/api/auth/*, /api/me) ────────────────────────
+app.MapIdentityModule();
 
 // ── Endpoints de santé (readiness/liveness) — P1, P12 & P18 ───────────────────
 app.MapGet("/health", () =>
