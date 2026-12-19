@@ -106,8 +106,6 @@ public static class IdentityModule
         // Revokes the caller's token jti in Valkey denylist (T09) when authenticated.
         authGroup.MapPost("/logout", async (
             HttpContext httpContext,
-            ITokenDenylist? tokenDenylist,
-            IClock? clock,
             CancellationToken ct) =>
         {
             var userId = KeycloakClaimsExtractor.ExtractUserId(httpContext.User);
@@ -116,8 +114,10 @@ public static class IdentityModule
                 return UnauthorizedProblem(httpContext.Request.Path);
             }
 
+            var tokenDenylist = httpContext.RequestServices.GetService<ITokenDenylist>();
             if (tokenDenylist is not null)
             {
+                var clock = httpContext.RequestServices.GetService<IClock>();
                 var jti = KeycloakClaimsExtractor.ExtractJwtId(httpContext.User);
                 if (!string.IsNullOrWhiteSpace(jti))
                 {
