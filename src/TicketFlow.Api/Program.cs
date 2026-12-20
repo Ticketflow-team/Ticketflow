@@ -6,6 +6,7 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using TicketFlow.Api.Middleware;
 using TicketFlow.Api.Modules;
+using TicketFlow.Infrastructure.Audit;
 using TicketFlow.Infrastructure.Cache;
 using TicketFlow.Infrastructure.Payments;
 using TicketFlow.Infrastructure.Persistence;
@@ -122,6 +123,9 @@ builder.Services.AddTicketingModule();
 
 // ── DEV-21 : Back-office (remboursement admin, UC8) ─────────────────────────────
 builder.Services.AddAdminModule();
+
+// ── DEV-22 : Journal d'audit chaîné par hash (IAuditLog + IAuditChainVerifier, UC8) ─
+builder.Services.AddAuditInfrastructure();
 
 var app = builder.Build();
 

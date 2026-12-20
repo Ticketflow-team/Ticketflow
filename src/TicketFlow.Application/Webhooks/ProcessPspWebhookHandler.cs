@@ -25,12 +25,14 @@ public sealed class ProcessPspWebhookHandler : IPspWebhookHandler
     private readonly IPaymentGateway _gateway;
     private readonly IClock _clock;
     private readonly ITicketIssuer? _ticketIssuer;
+    private readonly IAuditLog? _auditLog;
 
     public ProcessPspWebhookHandler(
         IAppDbContext db,
         IPaymentGateway gateway,
         IClock clock,
-        ITicketIssuer? ticketIssuer = null)
+        ITicketIssuer? ticketIssuer = null,
+        IAuditLog? auditLog = null)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(gateway);
@@ -39,6 +41,7 @@ public sealed class ProcessPspWebhookHandler : IPspWebhookHandler
         _gateway = gateway;
         _clock = clock;
         _ticketIssuer = ticketIssuer;
+        _auditLog = auditLog;
     }
 
     public async Task<Result> HandleAsync(string rawPayload, string signatureHeader, CancellationToken ct = default)
@@ -69,6 +72,7 @@ public sealed class ProcessPspWebhookHandler : IPspWebhookHandler
         _db.WebhookEvents.Add(webhookEvent);
 
         // 3. Réconciliation (T03) : seul un montant/devise exact fait passer la commande à Paid.
+        Guid? paidOrderId = null;
         if (verification.Type == PaymentSucceeded && verification.OrderId is Guid orderId)
         {
             var order = await _db.Orders
@@ -79,6 +83,7 @@ public sealed class ProcessPspWebhookHandler : IPspWebhookHandler
                 order.MarkAsPaid(verification.AmountCents, verification.Currency, _clock.UtcNow).IsSuccess)
             {
                 webhookEvent.Processed = true;
+                paidOrderId = order.Id;
 
                 // DEV-20 : émission atomique des billets dès confirmation du paiement (même transaction DB).
                 if (_ticketIssuer is not null)
@@ -99,6 +104,18 @@ public sealed class ProcessPspWebhookHandler : IPspWebhookHandler
         {
             // Course sur la PK (deux livraisons simultanées du même event) → rejeu ignoré.
             return Result.Ok();
+        }
+
+        // DEV-22 : trace la transition Paid dans le journal d'audit chaîné (après commit de la réconciliation).
+        if (paidOrderId is Guid auditedOrderId && _auditLog is not null)
+        {
+            await _auditLog.AppendAsync(
+                actor: $"psp:{verification.EventId}",
+                action: "ORDER_PAID",
+                entityType: nameof(Order),
+                entityId: auditedOrderId.ToString("D"),
+                data: new { verification.AmountCents, verification.Currency, EventId = verification.EventId },
+                ct).ConfigureAwait(false);
         }
 
         return Result.Ok();
