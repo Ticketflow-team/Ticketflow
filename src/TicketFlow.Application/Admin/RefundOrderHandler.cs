@@ -20,13 +20,15 @@ public sealed class RefundOrderHandler : IRefundOrderHandler
 {
     private readonly IAppDbContext _db;
     private readonly IPaymentGateway _paymentGateway;
+    private readonly IAuditLog? _auditLog;
 
-    public RefundOrderHandler(IAppDbContext db, IPaymentGateway paymentGateway)
+    public RefundOrderHandler(IAppDbContext db, IPaymentGateway paymentGateway, IAuditLog? auditLog = null)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(paymentGateway);
         _db = db;
         _paymentGateway = paymentGateway;
+        _auditLog = auditLog;
     }
 
     public async Task<Result<RefundResultDto>> HandleAsync(RefundOrderCommand command, CancellationToken ct = default)
@@ -74,6 +76,18 @@ public sealed class RefundOrderHandler : IRefundOrderHandler
         }
 
         await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+
+        // DEV-22 : trace la transition dans le journal d'audit chaîné (après commit de la transition).
+        if (_auditLog is not null)
+        {
+            await _auditLog.AppendAsync(
+                actor: command.Actor,
+                action: "ORDER_REFUNDED",
+                entityType: nameof(Order),
+                entityId: order.Id.ToString("D"),
+                data: new { order.AmountCents, order.Currency, refund.Value!.RefundId, command.Reason },
+                ct).ConfigureAwait(false);
+        }
 
         return Result.Ok(new RefundResultDto(
             order.Id,

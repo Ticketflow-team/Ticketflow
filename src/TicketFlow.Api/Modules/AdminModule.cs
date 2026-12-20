@@ -1,5 +1,6 @@
 namespace TicketFlow.Api.Modules;
 
+using TicketFlow.Application.Abstractions;
 using TicketFlow.Application.Admin;
 using TicketFlow.Application.Contracts;
 using TicketFlow.Application.Identity;
@@ -28,6 +29,7 @@ public static class AdminModule
             Guid orderId,
             RefundRequestDto dto,
             HttpContext http,
+            ICurrentUser currentUser,
             IRefundOrderHandler handler,
             CancellationToken ct) =>
         {
@@ -39,7 +41,9 @@ public static class AdminModule
                 idempotencyKey = Guid.NewGuid().ToString("N");
             }
 
-            var command = new RefundOrderCommand(orderId, dto.Reason, idempotencyKey);
+            // DEV-22 : l'acteur (admin authentifié) est journalisé dans l'audit chaîné.
+            var actor = string.IsNullOrWhiteSpace(currentUser.UserId) ? "admin" : currentUser.UserId!;
+            var command = new RefundOrderCommand(orderId, dto.Reason, idempotencyKey, actor);
             var result = await handler.HandleAsync(command, ct);
 
             if (result.IsFailure)
@@ -52,6 +56,18 @@ public static class AdminModule
         .RequireAuthorization(AuthorizationPolicies.AdminOnly)
         .WithTags("Admin")
         .WithName("RefundOrder");
+
+        // GET /api/admin/audit/verify → 200 état de la chaîne d'audit (AdminOnly ; DEV-22, « chaîne vérifiable »).
+        app.MapGet("/api/admin/audit/verify", async (
+            IAuditChainVerifier verifier,
+            CancellationToken ct) =>
+        {
+            var verification = await verifier.VerifyAsync(ct);
+            return Results.Ok(verification);
+        })
+        .RequireAuthorization(AuthorizationPolicies.AdminOnly)
+        .WithTags("Admin")
+        .WithName("VerifyAuditChain");
 
         return app;
     }

@@ -31,6 +31,7 @@
 /src/TicketFlow.Infrastructure/Secrets/     @someone2042
 /src/TicketFlow.Infrastructure/Catalog/      @0xRizki
 /src/TicketFlow.Infrastructure/Payments/    @0xRizki
+/src/TicketFlow.Infrastructure/Audit/       @0xRizki
 /src/TicketFlow.Infrastructure/Identity/    @Mouad-sk
 /src/TicketFlow.Infrastructure/Ticketing/   @Amine-iD
 /src/TicketFlow.Infrastructure/Ai/          @Amine-iD
