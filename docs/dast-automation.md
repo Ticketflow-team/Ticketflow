@@ -79,3 +79,19 @@ export OPENAPI_URL="http://localhost:8080/openapi/v1.json"
 ```
 
 Reports will be generated under `dast-reports/`.
+
+---
+
+## Bloc L — Authenticated Staging Full Scan (`DEV-33`)
+
+For final staging validation (`DEV-33`), use [`tests/dast/run-authenticated-dast.sh`](../tests/dast/run-authenticated-dast.sh), which runs `zap-full-scan.py` against an authorized staging URL with an OIDC Bearer token and produces an interactive HTML report (`zap-authenticated-report.html`), JSON report, and SARIF 2.1.0 file:
+
+```bash
+export TARGET_URL="https://app-ticketflow-dev.azurewebsites.net"
+export DAST_BEARER_TOKEN="<short-lived-oidc-access-token>"
+./tests/dast/run-authenticated-dast.sh
+```
+
+- Refuses to run if `TARGET_URL` is missing or matches a production host.
+- Masks tokens and credentials in all console logs.
+- Enforces a blocking gate on High/Critical findings (`riskcode` 3 or 4).
