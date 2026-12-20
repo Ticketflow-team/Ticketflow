@@ -30,6 +30,7 @@
       "StackExchange.Redis",
       "RESPite",
       "Stripe.net",
+      "BouncyCastle.Cryptography",
       "Newtonsoft.Json",
       "QRCoder",
       "Serilog",

@@ -10,6 +10,7 @@ using TicketFlow.Infrastructure.Cache;
 using TicketFlow.Infrastructure.Payments;
 using TicketFlow.Infrastructure.Persistence;
 using TicketFlow.Infrastructure.Secrets;
+using TicketFlow.Infrastructure.Ticketing;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -112,6 +113,9 @@ builder.Services.AddPayments(
 
 // ── DEV-17 : Webhook PSP (vérification HMAC + dédup + réconciliation) ────────────
 builder.Services.AddWebhooksModule();
+
+// ── DEV-19 : Signature QR Ed25519 crypto-agile (clé via config/Key Vault) ────────
+builder.Services.AddTicketingInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
