@@ -117,6 +117,9 @@ builder.Services.AddWebhooksModule();
 // ── DEV-19 : Signature QR Ed25519 crypto-agile (clé via config/Key Vault) ────────
 builder.Services.AddTicketingInfrastructure(builder.Configuration);
 
+// ── DEV-20 : Billets & validation QR rotatif (UC5, UC6 / T25) ───────────────────
+builder.Services.AddTicketingModule();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging") || app.Environment.IsEnvironment("Preview"))
@@ -149,6 +152,9 @@ app.MapCatalogModule();
 // ── DEV-14 : Endpoints commandes (/api/orders) ──────────────────────────────────
 app.MapOrderingModule();
 app.MapWebhooksModule();
+
+// ── DEV-20 : Endpoints billets & validation QR (/api/tickets/*) ─────────────────
+app.MapTicketingModule();
 
 // ── Endpoints de santé (readiness/liveness) — P1, P12 & P18 ───────────────────
 app.MapGet("/health", () =>
