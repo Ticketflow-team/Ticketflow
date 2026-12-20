@@ -312,6 +312,12 @@
           "TicketFlow.Application": "[1.0.0, )",
           "TicketFlow.Domain": "[1.0.0, )"
         }
+      },
+      "ticketflow.pspsimulator": {
+        "type": "Project",
+        "dependencies": {
+          "TicketFlow.Infrastructure": "[1.0.0, )"
+        }
       }
     }
   }

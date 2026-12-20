@@ -5,6 +5,7 @@
 /policies/                                  @someone2042
 /infra/                                     @someone2042
 /src/TicketFlow.Guardian/                   @someone2042
+/src/TicketFlow.PspSimulator/               @0xRizki
 /tests/ai-redteam/                          @Amine-iD
 
 # Vertical Slice Ownership (DEV-01 §4.2 — A=@0xRizki, B=@Mouad-sk, C=@someone2042, D=@Amine-iD)

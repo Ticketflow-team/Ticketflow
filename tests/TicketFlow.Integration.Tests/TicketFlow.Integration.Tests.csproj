@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\src\TicketFlow.Api\TicketFlow.Api.csproj" />
     <ProjectReference Include="..\..\src\TicketFlow.Application\TicketFlow.Application.csproj" />
     <ProjectReference Include="..\..\src\TicketFlow.Infrastructure\TicketFlow.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\TicketFlow.PspSimulator\TicketFlow.PspSimulator.csproj" />
   </ItemGroup>
 
 </Project>
