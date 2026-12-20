@@ -2,6 +2,7 @@ namespace TicketFlow.Application.Webhooks;
 
 using Microsoft.EntityFrameworkCore;
 using TicketFlow.Application.Abstractions;
+using TicketFlow.Application.Ticketing;
 using TicketFlow.Domain.Common;
 using TicketFlow.Domain.Ordering;
 
@@ -23,8 +24,13 @@ public sealed class ProcessPspWebhookHandler : IPspWebhookHandler
     private readonly IAppDbContext _db;
     private readonly IPaymentGateway _gateway;
     private readonly IClock _clock;
+    private readonly ITicketIssuer? _ticketIssuer;
 
-    public ProcessPspWebhookHandler(IAppDbContext db, IPaymentGateway gateway, IClock clock)
+    public ProcessPspWebhookHandler(
+        IAppDbContext db,
+        IPaymentGateway gateway,
+        IClock clock,
+        ITicketIssuer? ticketIssuer = null)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(gateway);
@@ -32,6 +38,7 @@ public sealed class ProcessPspWebhookHandler : IPspWebhookHandler
         _db = db;
         _gateway = gateway;
         _clock = clock;
+        _ticketIssuer = ticketIssuer;
     }
 
     public async Task<Result> HandleAsync(string rawPayload, string signatureHeader, CancellationToken ct = default)
@@ -72,6 +79,13 @@ public sealed class ProcessPspWebhookHandler : IPspWebhookHandler
                 order.MarkAsPaid(verification.AmountCents, verification.Currency, _clock.UtcNow).IsSuccess)
             {
                 webhookEvent.Processed = true;
+
+                // DEV-20 : émission atomique des billets dès confirmation du paiement (même transaction DB).
+                if (_ticketIssuer is not null)
+                {
+                    await _ticketIssuer.IssueForPaidOrderAsync(order, saveChanges: false, ct)
+                        .ConfigureAwait(false);
+                }
             }
             // Écart de montant/devise (AMOUNT_MISMATCH) ou commande déjà payée : fail-closed.
             // On enregistre l'événement (pour la dédup et l'audit) sans marquer la commande payée.
