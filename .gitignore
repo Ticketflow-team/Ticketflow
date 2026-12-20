@@ -491,6 +491,8 @@ threat-model/__pycache__/
 .venv-tm/
 # Contexte projet local pour Claude (analyse privée, jamais poussée)
 .project-context/
+src/TicketFlow.Web/dist/
+*.tsbuildinfo
 
 # Journal local des tâches réalisées (suivi privé, jamais poussé)
 .project-tasks/
