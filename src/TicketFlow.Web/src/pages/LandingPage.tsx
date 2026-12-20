@@ -16,7 +16,12 @@ export function LandingPage() {
     <div className="flex flex-col">
       {/* Hero Section (Screen 1) */}
       <section className="relative bg-midnight-navy text-light-inverse-on-surface overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-midnight-navy via-midnight-navy/90 to-deep-navy/80" />
+        <img
+          src="/images/hero-stage.png"
+          alt="Live concert hall illuminated in deep midnight blue"
+          className="absolute inset-0 w-full h-full object-cover opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-midnight-navy via-midnight-navy/90 to-deep-navy/75" />
         <div className="relative max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm lg:py-section-lg flex flex-col gap-8">
           <div className="max-w-2xl flex flex-col gap-4">
             <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-midnight-navy/90 border border-dark-outline">
@@ -75,27 +80,39 @@ export function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {SHOWCASE_EVENTS.map((ev) => {
+          {SHOWCASE_EVENTS.slice(0, 6).map((ev) => {
             const minPrice = Math.min(...ev.ticketTypes.map((t) => t.priceCents));
             return (
               <article
                 key={ev.id}
-                className="bg-light-surface rounded-md border border-light-outline-variant p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow"
+                className="bg-light-surface rounded-md border border-light-outline-variant overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow"
               >
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
-                      {ev.category}
+                <div>
+                  <div className="relative h-48 w-full overflow-hidden bg-midnight-navy">
+                    <img
+                      src={ev.imageUrl}
+                      alt={ev.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-midnight-navy/85 text-light-inverse-on-surface font-label text-label-sm border border-white/15">
+                      {ev.badge}
                     </span>
-                    <span className="font-mono text-mono-sm text-light-on-surface-variant">{ev.city}</span>
                   </div>
-                  <h3 className="font-title text-title-lg text-light-on-surface">{ev.title}</h3>
-                  <p className="text-body-md text-light-on-surface-variant">
-                    {ev.venue} · {new Date(ev.startsAt).toLocaleDateString()}
-                  </p>
+                  <div className="p-5 flex flex-col gap-2">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+                        {ev.category}
+                      </span>
+                      <span className="font-mono text-mono-sm text-light-on-surface-variant">{ev.city}</span>
+                    </div>
+                    <h3 className="font-title text-title-lg text-light-on-surface">{ev.title}</h3>
+                    <p className="text-body-md text-light-on-surface-variant">
+                      {ev.venue} · {new Date(ev.startsAt).toLocaleDateString()}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+                <div className="px-5 pb-5 flex items-center justify-between pt-3 border-t border-light-outline-variant">
                   <span className="font-mono text-mono-md text-light-on-surface">
                     From {formatMoney(minPrice)}
                   </span>
@@ -113,7 +130,7 @@ export function LandingPage() {
       </section>
 
       {/* Guardian Security Pillars */}
-      <section className="bg-light-surface-container-low border-t border-light-outline-variant py-section-sm">
+      <section id="trust-security" className="bg-light-surface-container-low border-t border-light-outline-variant py-section-sm">
         <div className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-light-surface p-5 rounded-md border border-light-outline-variant flex flex-col gap-2">
             <span className="material-symbols-outlined text-electric-blue text-[28px]" aria-hidden="true">

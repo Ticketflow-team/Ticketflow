@@ -5,6 +5,8 @@ export interface ShowcaseEvent extends EventDto {
   venue: string;
   city: string;
   badge: string;
+  imageUrl: string;
+  description: string;
 }
 
 export const SHOWCASE_EVENTS: ShowcaseEvent[] = [
@@ -18,6 +20,9 @@ export const SHOWCASE_EVENTS: ShowcaseEvent[] = [
     venue: 'Palais El Badi',
     city: 'Marrakech',
     badge: 'Ed25519 QR Verified',
+    imageUrl: '/images/hero-stage.png',
+    description:
+      'An open-air acoustic and Gnawa fusion performance inside the historic Palais El Badi courtyard, protected by rotating Ed25519 QR passes.',
     ticketTypes: [
       { id: '01941234-1001-7000-8000-000000000001', name: 'General Admission', priceCents: 25000, currency: 'MAD', availableQuantity: 180 },
       { id: '01941234-1002-7000-8000-000000000002', name: 'VIP Courtyard', priceCents: 65000, currency: 'MAD', availableQuantity: 24 },
@@ -33,6 +38,9 @@ export const SHOWCASE_EVENTS: ShowcaseEvent[] = [
     venue: 'FST Marrakech Amphitheater',
     city: 'Marrakech',
     badge: 'SLSA L3 Verified',
+    imageUrl: '/images/event-summit.png',
+    description:
+      'Two days of keynotes and hands-on labs covering zero-trust identity, SBOM/VEX supply chain gates, and Kubernetes admission control.',
     ticketTypes: [
       { id: '01941234-2001-7000-8000-000000000001', name: 'Student / Researcher', priceCents: 12000, currency: 'MAD', availableQuantity: 320 },
       { id: '01941234-2002-7000-8000-000000000002', name: 'Enterprise Security Pass', priceCents: 89000, currency: 'MAD', availableQuantity: 45 },
@@ -48,9 +56,66 @@ export const SHOWCASE_EVENTS: ShowcaseEvent[] = [
     venue: 'Teatro Cervantes',
     city: 'Casablanca',
     badge: 'Passkey Protected',
+    imageUrl: '/images/event-concert.png',
+    description:
+      'Intimate late-night quartet sessions with acoustic stage engineering and passkey-verified ticket transfers.',
     ticketTypes: [
       { id: '01941234-3001-7000-8000-000000000001', name: 'Balcony Seat', priceCents: 18000, currency: 'MAD', availableQuantity: 92 },
       { id: '01941234-3002-7000-8000-000000000002', name: 'Front Stage Table', priceCents: 45000, currency: 'MAD', availableQuantity: 12 },
+    ],
+  },
+  {
+    id: '01941234-0004-7000-8000-000000000004',
+    organizerId: 'org-rabat-arts',
+    title: 'Spatial Craft & Light Biennial',
+    startsAt: '2027-02-05T10:00:00Z',
+    status: 'Published',
+    category: 'Exhibitions',
+    venue: 'Mohammed VI Museum',
+    city: 'Rabat',
+    badge: 'Ed25519 QR Verified',
+    imageUrl: '/images/event-exhibition.png',
+    description:
+      'Contemporary digital architecture and interactive light installations curated across four gallery pavilions.',
+    ticketTypes: [
+      { id: '01941234-4001-7000-8000-000000000001', name: 'Timed Entry Pass', priceCents: 9500, currency: 'MAD', availableQuantity: 240 },
+      { id: '01941234-4002-7000-8000-000000000002', name: 'Curator Guided Tour', priceCents: 28000, currency: 'MAD', availableQuantity: 18 },
+    ],
+  },
+  {
+    id: '01941234-0005-7000-8000-000000000005',
+    organizerId: 'org-tangier-symphony',
+    title: 'Midnight Acoustic Philharmonic',
+    startsAt: '2027-02-18T20:00:00Z',
+    status: 'Published',
+    category: 'Concerts',
+    venue: 'Grand Théâtre de Tanger',
+    city: 'Tangier',
+    badge: 'Stripe SAQ-A',
+    imageUrl: '/images/event-concert.png',
+    description:
+      'A 48-piece chamber orchestra performing contemporary film scores and Mediterranean classical works.',
+    ticketTypes: [
+      { id: '01941234-5001-7000-8000-000000000001', name: 'Orchestra Tier', priceCents: 22000, currency: 'MAD', availableQuantity: 140 },
+      { id: '01941234-5002-7000-8000-000000000002', name: 'Royal Box', priceCents: 54000, currency: 'MAD', availableQuantity: 8 },
+    ],
+  },
+  {
+    id: '01941234-0006-7000-8000-000000000006',
+    organizerId: 'org-sec-summit',
+    title: 'Zero-Trust & Passkey Engineering Workshop',
+    startsAt: '2027-03-03T13:30:00Z',
+    status: 'Published',
+    category: 'Workshops',
+    venue: 'Technopark Hub',
+    city: 'Casablanca',
+    badge: 'WebAuthn FIDO2',
+    imageUrl: '/images/event-summit.png',
+    description:
+      'Practical engineering workshop on OAuth 2.1 PKCE, Keycloak 26 WebAuthn passkeys, and deterministic anti-fraud pipelines.',
+    ticketTypes: [
+      { id: '01941234-6001-7000-8000-000000000001', name: 'Hands-On Seat', priceCents: 15000, currency: 'MAD', availableQuantity: 60 },
+      { id: '01941234-6002-7000-8000-000000000002', name: 'Team Bundle (3 Seats)', priceCents: 39000, currency: 'MAD', availableQuantity: 10 },
     ],
   },
 ];

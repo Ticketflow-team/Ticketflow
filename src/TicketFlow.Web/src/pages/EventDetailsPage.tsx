@@ -46,14 +46,22 @@ export function EventDetailsPage() {
 
   return (
     <div className="max-w-5xl w-full mx-auto px-gutter-md lg:px-page-margin py-8 flex flex-col gap-6">
-      <div className="bg-midnight-navy text-light-inverse-on-surface rounded-md p-6 flex flex-col gap-2">
-        <span className="self-start px-2.5 py-0.5 rounded-full bg-violet-accent text-light-on-secondary font-label text-label-md">
-          {event.badge}
-        </span>
-        <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg">{event.title}</h1>
-        <p className="text-body-lg text-dark-on-surface-variant">
-          {event.venue}, {event.city} · {new Date(event.startsAt).toLocaleString()}
-        </p>
+      <div className="relative bg-midnight-navy text-light-inverse-on-surface rounded-md overflow-hidden border border-dark-outline-variant">
+        <img
+          src={event.imageUrl}
+          alt={event.title}
+          className="absolute inset-0 w-full h-full object-cover opacity-40"
+        />
+        <div className="relative bg-gradient-to-t from-midnight-navy via-midnight-navy/85 to-midnight-navy/60 p-6 md:p-8 flex flex-col gap-3">
+          <span className="self-start px-2.5 py-0.5 rounded-full bg-violet-accent text-light-on-secondary font-label text-label-md">
+            {event.badge}
+          </span>
+          <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg">{event.title}</h1>
+          <p className="text-body-lg text-dark-on-surface-variant">
+            {event.venue}, {event.city} · {new Date(event.startsAt).toLocaleString()}
+          </p>
+          <p className="text-body-md text-light-inverse-on-surface/90 max-w-2xl">{event.description}</p>
+        </div>
       </div>
 
       <div className="bg-light-surface rounded-md border border-light-outline-variant p-6 flex flex-col gap-4">

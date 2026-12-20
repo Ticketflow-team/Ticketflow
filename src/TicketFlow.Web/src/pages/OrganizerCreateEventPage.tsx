@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { formatMoney } from '../api/client';
+import { DashboardShell } from '../components/DashboardShell';
 
 export function OrganizerCreateEventPage() {
   const [title, setTitle] = useState('');
@@ -18,15 +19,11 @@ export function OrganizerCreateEventPage() {
   };
 
   return (
-    <div className="max-w-3xl w-full mx-auto px-gutter-md lg:px-page-margin py-8 flex flex-col gap-6">
-      <div>
-        <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg">
-          Create Event &amp; Ticket Tiers
-        </h1>
+    <DashboardShell portal="organizer" title="Create Event & Ticket Tiers">
+      <div className="max-w-3xl w-full flex flex-col gap-6">
         <p className="text-body-md text-light-on-surface-variant">
           Smart Pricing suggestions are bounded server-side ({formatMoney(minBoundCents)} – {formatMoney(maxBoundCents)}, T29).
         </p>
-      </div>
 
       <form
         onSubmit={handleSubmit}
@@ -92,6 +89,7 @@ export function OrganizerCreateEventPage() {
           </div>
         )}
       </form>
-    </div>
+      </div>
+    </DashboardShell>
   );
 }

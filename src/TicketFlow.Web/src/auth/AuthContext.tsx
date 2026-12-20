@@ -1,8 +1,9 @@
 import { UserManager, type User } from 'oidc-client-ts';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { oidcSettings } from './oidcConfig';
+import { extractRoles, getHomeRouteForRoles, type UserRole } from './roleRouting';
 
-export type UserRole = 'client' | 'organizer' | 'admin' | 'controller';
+export { extractRoles, getHomeRouteForRoles, type UserRole };
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -11,21 +12,15 @@ interface AuthState {
   email: string;
   roles: UserRole[];
   accessToken: string | null;
+  homeRoute: string;
   signIn: () => Promise<void>;
+  signUp: () => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   hasRole: (role: UserRole) => boolean;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
-
-function extractRoles(user: User | null): UserRole[] {
-  if (!user?.profile) return [];
-  const profile = user.profile as Record<string, unknown>;
-  const realmAccess = profile['realm_access'] as { roles?: string[] } | undefined;
-  const rawRoles = realmAccess?.roles ?? [];
-  const valid: UserRole[] = ['client', 'organizer', 'admin', 'controller'];
-  return rawRoles.filter((r): r is UserRole => valid.includes(r as UserRole));
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const userManager = useMemo(() => new UserManager(oidcSettings), []);
@@ -40,7 +35,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (window.location.pathname === '/auth/callback') {
           const loggedIn = await userManager.signinRedirectCallback();
           if (mounted) setUser(loggedIn);
-          window.history.replaceState({}, document.title, '/dashboard');
         } else {
           const existing = await userManager.getUser();
           if (mounted && existing && !existing.expired) {
@@ -68,16 +62,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [userManager]);
 
+  const roles = extractRoles(user);
+
   const value: AuthState = {
     isAuthenticated: Boolean(user && !user.expired),
     isLoading,
-    userName: (user?.profile?.preferred_username as string) ?? (user?.profile?.name as string) ?? 'Guest',
+    userName: (user?.profile?.preferred_username as string) ?? (user?.profile?.name as string) ?? '',
     email: (user?.profile?.email as string) ?? '',
-    roles: extractRoles(user),
+    roles,
     accessToken: user?.access_token ?? null,
+    homeRoute: getHomeRouteForRoles(roles),
     signIn: () => userManager.signinRedirect(),
+    signUp: () => userManager.signinRedirect({ prompt: 'create' }),
+    signInWithGoogle: () => userManager.signinRedirect({ extraQueryParams: { kc_idp_hint: 'google' } }),
     signOut: () => userManager.signoutRedirect(),
-    hasRole: (role: UserRole) => extractRoles(user).includes(role),
+    hasRole: (role: UserRole) => roles.includes(role),
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

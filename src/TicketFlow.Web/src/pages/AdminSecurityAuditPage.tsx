@@ -1,16 +1,12 @@
+import { DashboardShell } from '../components/DashboardShell';
 import { MOCK_AUDIT_LOG } from '../data/mockData';
 
 export function AdminSecurityAuditPage() {
   return (
-    <div className="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-8 flex flex-col gap-6">
-      <div>
-        <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg">
-          Security &amp; Hash-Chained Audit Logs
-        </h1>
-        <p className="text-body-md text-light-on-surface-variant">
-          Append-only tamper-evident ledger (SHA256(PrevHash + payload), T08 / OWASP A09).
-        </p>
-      </div>
+    <DashboardShell portal="admin" title="Security & Hash-Chained Audit Logs">
+      <p className="text-body-md text-light-on-surface-variant -mt-2">
+        Append-only tamper-evident ledger (SHA256(PrevHash + payload), T08 / OWASP A09).
+      </p>
 
       <div className="bg-midnight-navy text-light-inverse-on-surface rounded-md border border-dark-outline overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -38,6 +34,6 @@ export function AdminSecurityAuditPage() {
           </tbody>
         </table>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

@@ -1,4 +1,5 @@
 import { formatMoney } from '../api/client';
+import { DashboardShell } from '../components/DashboardShell';
 
 const SAMPLE_ORDERS = [
   { id: '01941234-9001-7000-8000-000000000011', buyer: 'sub-88412', tier: 'VIP Courtyard', amountCents: 65000, status: 'Paid', scan: 'Valid' },
@@ -8,15 +9,10 @@ const SAMPLE_ORDERS = [
 
 export function OrganizerOrdersAttendeesPage() {
   return (
-    <div className="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-8 flex flex-col gap-6">
-      <div>
-        <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg">
-          Organizer: Orders &amp; Attendees
-        </h1>
-        <p className="text-body-md text-light-on-surface-variant">
-          Real-time order reconciliation and ticket check-in status (UC6, UC7).
-        </p>
-      </div>
+    <DashboardShell portal="organizer" title="Orders & Attendees">
+      <p className="text-body-md text-light-on-surface-variant -mt-2">
+        Real-time order reconciliation and ticket check-in status (UC6, UC7).
+      </p>
 
       <div className="bg-light-surface rounded-md border border-light-outline-variant overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -44,6 +40,6 @@ export function OrganizerOrdersAttendeesPage() {
           </tbody>
         </table>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

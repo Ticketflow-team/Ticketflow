@@ -6,7 +6,7 @@ import { SHOWCASE_EVENTS } from '../data/mockData';
 export function EventCataloguePage() {
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
-  const [category, setCategory] = useState('All');
+  const [category, setCategory] = useState(searchParams.get('category') ?? 'All');
 
   const filtered = useMemo(() => {
     return SHOWCASE_EVENTS.filter((ev) => {
@@ -47,6 +47,8 @@ export function EventCataloguePage() {
             <option value="All">All categories</option>
             <option value="Concerts">Concerts</option>
             <option value="Summits">Summits</option>
+            <option value="Exhibitions">Exhibitions</option>
+            <option value="Workshops">Workshops</option>
           </select>
         </div>
       </div>
@@ -55,21 +57,33 @@ export function EventCataloguePage() {
         {filtered.map((ev) => (
           <article
             key={ev.id}
-            className="bg-light-surface rounded-md border border-light-outline-variant p-5 flex flex-col justify-between gap-4"
+            className="bg-light-surface rounded-md border border-light-outline-variant overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow"
           >
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between text-label-md">
-                <span className="px-2 py-0.5 rounded bg-success-container text-on-success-container">
+            <div>
+              <div className="relative h-44 w-full overflow-hidden bg-midnight-navy">
+                <img
+                  src={ev.imageUrl}
+                  alt={ev.title}
+                  className="w-full h-full object-cover"
+                />
+                <span className="absolute top-3 left-3 px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">
                   {ev.badge}
                 </span>
-                <span className="font-mono text-light-on-surface-variant">{ev.city}</span>
               </div>
-              <h2 className="font-title text-title-lg">{ev.title}</h2>
-              <p className="text-body-md text-light-on-surface-variant">
-                {ev.venue} · {new Date(ev.startsAt).toLocaleString()}
-              </p>
+              <div className="p-5 flex flex-col gap-2">
+                <div className="flex items-center justify-between text-label-md">
+                  <span className="px-2 py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container">
+                    {ev.category}
+                  </span>
+                  <span className="font-mono text-light-on-surface-variant">{ev.city}</span>
+                </div>
+                <h2 className="font-title text-title-lg">{ev.title}</h2>
+                <p className="text-body-sm text-light-on-surface-variant">
+                  {ev.venue} · {new Date(ev.startsAt).toLocaleString()}
+                </p>
+              </div>
             </div>
-            <div className="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+            <div className="px-5 pb-5 flex items-center justify-between pt-3 border-t border-light-outline-variant">
               <span className="font-mono text-mono-md">
                 From {formatMoney(Math.min(...ev.ticketTypes.map((t) => t.priceCents)))}
               </span>
