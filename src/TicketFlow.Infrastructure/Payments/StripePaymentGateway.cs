@@ -62,6 +62,42 @@ public sealed class StripePaymentGateway : IPaymentGateway
         }
     }
 
+    public async Task<Result<RefundResult>> RefundAsync(
+        string paymentIntentId,
+        long amountCents,
+        string idempotencyKey,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(paymentIntentId))
+        {
+            return Result.Fail<RefundResult>("PAYMENT_GATEWAY_ERROR", "Aucun PaymentIntent rattaché à la commande.");
+        }
+
+        var options = new RefundCreateOptions
+        {
+            PaymentIntent = paymentIntentId,
+            Amount = amountCents, // remboursement intégral du montant calculé serveur
+        };
+
+        // Clé et idempotence passées par requête (pas d'état global muté) → thread-safe + anti-double-remboursement.
+        var requestOptions = new RequestOptions { ApiKey = _secretKey, IdempotencyKey = idempotencyKey };
+
+        try
+        {
+            var refund = await new RefundService()
+                .CreateAsync(options, requestOptions, ct)
+                .ConfigureAwait(false);
+
+            return Result.Ok(new RefundResult(refund.Id, refund.Status));
+        }
+        catch (StripeException ex)
+        {
+            return Result.Fail<RefundResult>(
+                "PAYMENT_GATEWAY_ERROR",
+                $"Stripe error: {ex.StripeError?.Message ?? ex.Message}");
+        }
+    }
+
     public WebhookVerification VerifyWebhook(string rawPayload, string signatureHeader)
     {
         if (string.IsNullOrWhiteSpace(_webhookSecret))

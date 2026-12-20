@@ -39,6 +39,23 @@ public sealed class FakePaymentGateway : IPaymentGateway
         return Task.FromResult(Result.Ok(new PaymentIntentResult(intentId, clientSecret)));
     }
 
+    public Task<Result<RefundResult>> RefundAsync(
+        string paymentIntentId,
+        long amountCents,
+        string idempotencyKey,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(paymentIntentId))
+        {
+            return Task.FromResult(
+                Result.Fail<RefundResult>("PAYMENT_GATEWAY_ERROR", "Aucun PaymentIntent rattaché à la commande."));
+        }
+
+        // Déterministe : dérivé du PaymentIntent (préfixe Stripe « re_ »), aucun appel réseau.
+        var refundId = $"re_fake_{paymentIntentId}";
+        return Task.FromResult(Result.Ok(new RefundResult(refundId, "succeeded")));
+    }
+
     public WebhookVerification VerifyWebhook(string rawPayload, string signatureHeader)
     {
         if (!IsSignatureValid(rawPayload, signatureHeader))
