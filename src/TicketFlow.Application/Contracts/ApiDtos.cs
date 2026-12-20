@@ -76,6 +76,13 @@ public sealed record FraudScoreDto(
 // ── Back-Office, Audit & Identité (UC1, UC8) ───────────────────────────────────
 public sealed record RefundRequestDto(string Reason);
 
+public sealed record RefundResultDto(
+    Guid OrderId,
+    string Status,
+    string RefundId,
+    long AmountCents,
+    string Currency);
+
 public sealed record AuditDto(
     long Seq,
     DateTimeOffset Timestamp,

@@ -120,6 +120,9 @@ builder.Services.AddTicketingInfrastructure(builder.Configuration);
 // ── DEV-20 : Billets & validation QR rotatif (UC5, UC6 / T25) ───────────────────
 builder.Services.AddTicketingModule();
 
+// ── DEV-21 : Back-office (remboursement admin, UC8) ─────────────────────────────
+builder.Services.AddAdminModule();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging") || app.Environment.IsEnvironment("Preview"))
@@ -155,6 +158,9 @@ app.MapWebhooksModule();
 
 // ── DEV-20 : Endpoints billets & validation QR (/api/tickets/*) ─────────────────
 app.MapTicketingModule();
+
+// ── DEV-21 : Endpoints back-office (/api/admin/orders/{id}/refund, AdminOnly) ────
+app.MapAdminModule();
 
 // ── Endpoints de santé (readiness/liveness) — P1, P12 & P18 ───────────────────
 app.MapGet("/health", () =>
