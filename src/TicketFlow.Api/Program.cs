@@ -6,6 +6,7 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using TicketFlow.Api.Middleware;
 using TicketFlow.Api.Modules;
+using TicketFlow.Infrastructure.Ai;
 using TicketFlow.Infrastructure.Audit;
 using TicketFlow.Infrastructure.Cache;
 using TicketFlow.Infrastructure.Payments;
@@ -126,6 +127,9 @@ builder.Services.AddAdminModule();
 
 // ── DEV-22 : Journal d'audit chaîné par hash (IAuditLog + IAuditChainVerifier, UC8) ─
 builder.Services.AddAuditInfrastructure();
+
+// ── DEV-23 : Passerelle LLM sécurisée (Presidio + Gemini API + JSON Schema + Circuit Breaker) ─
+builder.Services.AddAiInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
