@@ -29,6 +29,17 @@ public static class AiServiceCollectionExtensions
         services.TryAddSingleton<IClock, SystemClock>();
         services.AddSingleton<LlmHttpClientPool>();
 
+        // Register DEV-24 UC9 Anti-Fraud LLM purpose policy, collusion graph, and handler.
+        TryAddLlmPurposePolicy(services, FraudExplanationPolicy.Create());
+        services.TryAddSingleton<IFraudSignalGraph>(_ => new InMemoryFraudSignalGraph());
+        services.AddScoped<IFraudAssessmentService>(sp => new AssessOrderFraudHandler(
+            sp.GetRequiredService<IFraudSignalGraph>(),
+            sp.GetRequiredService<IClock>(),
+            sp.GetService<ILlmGateway>(),
+            sp.GetService<IAppDbContext>(),
+            sp.GetService<IAuditLog>(),
+            sp.GetService<ICurrentUser>()));
+
         services.TryAddSingleton<ILlmPurposeRegistry>(sp =>
             new InMemoryLlmPurposeRegistry(sp.GetServices<LlmPurposePolicy>()));
 
@@ -67,6 +78,19 @@ public static class AiServiceCollectionExtensions
             sp.GetService<ILogger<LlmGateway>>()));
 
         return services;
+    }
+
+    private static void TryAddLlmPurposePolicy(IServiceCollection services, LlmPurposePolicy policy)
+    {
+        var alreadyRegistered = services.Any(descriptor =>
+            descriptor.ServiceType == typeof(LlmPurposePolicy) &&
+            descriptor.ImplementationInstance is LlmPurposePolicy existing &&
+            string.Equals(existing.Purpose, policy.Purpose, StringComparison.Ordinal));
+
+        if (!alreadyRegistered)
+        {
+            services.AddSingleton(policy);
+        }
     }
 
     private static LlmGatewayOptions BindOptions(IConfiguration configuration)
