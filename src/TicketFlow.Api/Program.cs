@@ -170,6 +170,9 @@ app.MapTicketingModule();
 // ── DEV-21 : Endpoints back-office (/api/admin/orders/{id}/refund, AdminOnly) ────
 app.MapAdminModule();
 
+// ── DEV-24 : Endpoints anti-fraude UC9 (/api/admin/fraud/*, AdminOnly) ───────────
+app.MapFraudModule();
+
 // ── Endpoints de santé (readiness/liveness) — P1, P12 & P18 ───────────────────
 app.MapGet("/health", () =>
 {
