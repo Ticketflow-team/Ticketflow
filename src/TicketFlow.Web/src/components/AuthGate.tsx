@@ -7,13 +7,11 @@ export function AuthGate({ areaLabel }: { areaLabel: string }) {
 
   return (
     <Layout>
-      <div className="flex-1 flex items-center justify-center px-gutter-md py-12">
-        <div className="max-w-md w-full bg-light-surface border border-light-outline-variant rounded-xl p-6 sm:p-8 shadow-lg flex flex-col gap-5">
+      <div className="flex-1 flex items-center justify-center px-gutter-md py-16 bg-brand-radial">
+        <div className="max-w-md w-full bg-light-surface border border-light-outline-variant rounded-2xl p-6 sm:p-8 shadow-elevated flex flex-col gap-5 animate-fade-in-up">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-midnight-navy text-light-inverse-on-surface flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-                shield_person
-              </span>
+            <div className="w-12 h-12 rounded-xl bg-midnight-navy flex items-center justify-center shrink-0 shadow-sm">
+              <img src="/logo-ticket.png" alt="" aria-hidden="true" className="w-8 h-8 object-contain" />
             </div>
             <div>
               <span className="font-label text-label-sm text-light-secondary uppercase tracking-wider">
@@ -34,7 +32,7 @@ export function AuthGate({ areaLabel }: { areaLabel: string }) {
             <button
               type="button"
               onClick={() => void signIn()}
-              className="w-full py-2.5 px-4 rounded bg-electric-blue text-light-on-primary font-label text-label-lg hover:bg-light-primary transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-lg shadow-brand hover:brightness-110 transition duration-state-change flex items-center justify-center gap-2"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 login
@@ -45,7 +43,7 @@ export function AuthGate({ areaLabel }: { areaLabel: string }) {
             <button
               type="button"
               onClick={() => void signUp()}
-              className="w-full py-2.5 px-4 rounded bg-midnight-navy text-light-inverse-on-surface font-label text-label-lg hover:bg-deep-navy transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 rounded-lg bg-midnight-navy text-light-inverse-on-surface font-label text-label-lg hover:bg-deep-navy transition-colors flex items-center justify-center gap-2"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 person_add
@@ -62,7 +60,7 @@ export function AuthGate({ areaLabel }: { areaLabel: string }) {
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
-              className="w-full py-2.5 px-4 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low transition-colors flex items-center justify-center gap-2.5"
+              className="w-full py-2.5 px-4 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low hover:border-light-outline transition-colors flex items-center justify-center gap-2.5"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path
