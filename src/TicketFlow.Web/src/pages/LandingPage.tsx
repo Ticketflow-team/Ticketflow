@@ -249,58 +249,6 @@ export function LandingPage() {
         </ol>
       </section>
 
-      {/* Guardian Security Pillars */}
-      <section
-        id="trust-security"
-        className="scroll-mt-20 bg-light-surface-container-low border-t border-light-outline-variant py-section-sm"
-      >
-        <div className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-8">
-          <SectionHeading
-            eyebrow="Guardian security model"
-            title="Security engineered into every transaction"
-            description="The AI proposes, a server-side rule or a human decides. Each control below maps to a tracked STRIDE threat reference."
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                icon: 'qr_code_2',
-                title: '30s Rotating Ed25519 QR',
-                body: 'Dynamic cryptographic passes expire every 30 seconds to defeat screenshot resale fraud (T25).',
-                tile: 'bg-light-primary-container text-light-on-primary-container',
-              },
-              {
-                icon: 'credit_card_off',
-                title: 'SAQ-A Stripe Checkout',
-                body: 'Card numbers never touch TicketFlow servers; totals are strictly computed server-side (T01/T02).',
-                tile: 'bg-light-secondary-container text-light-on-secondary-container',
-              },
-              {
-                icon: 'passkey',
-                title: 'OIDC PKCE + WebAuthn',
-                body: 'Phishing-resistant passkey login via Keycloak with strict CSP, SRI SHA-384, and Trusted Types.',
-                tile: 'bg-success-container text-on-success-container',
-              },
-            ].map((pillar) => (
-              <div
-                key={pillar.title}
-                className="group bg-light-surface p-6 rounded-2xl border border-light-outline-variant shadow-card hover:shadow-card-hover hover:-translate-y-1 transition duration-surface-enter ease-surface-enter flex flex-col gap-4"
-              >
-                <span
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center ${pillar.tile}`}
-                  aria-hidden="true"
-                >
-                  <span className="material-symbols-outlined text-[26px]">{pillar.icon}</span>
-                </span>
-                <div className="flex flex-col gap-2">
-                  <h3 className="font-title text-title-md text-light-on-surface">{pillar.title}</h3>
-                  <p className="text-body-md text-light-on-surface-variant">{pillar.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* CTA band */}
       <section className="px-gutter-md lg:px-page-margin py-section-sm">
         <div className="relative max-w-7xl mx-auto overflow-hidden rounded-3xl bg-brand-gradient px-8 py-12 lg:px-16 lg:py-16">
