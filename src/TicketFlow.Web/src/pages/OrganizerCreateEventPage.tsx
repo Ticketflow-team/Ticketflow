@@ -27,7 +27,7 @@ export function OrganizerCreateEventPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-light-surface rounded-md border border-light-outline-variant p-6 flex flex-col gap-4"
+        className="bg-light-surface rounded-2xl border border-light-outline-variant shadow-card p-6 flex flex-col gap-4"
       >
         <label className="flex flex-col gap-1 text-label-md">
           Event Title
@@ -37,7 +37,7 @@ export function OrganizerCreateEventPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Marrakech Security & Jazz Night"
-            className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
+            className="px-3 py-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md transition-shadow focus:outline-none focus:ring-2 focus:ring-electric-blue focus:border-electric-blue"
           />
         </label>
 
@@ -48,7 +48,7 @@ export function OrganizerCreateEventPage() {
             required
             value={startsAt}
             onChange={(e) => setStartsAt(e.target.value)}
-            className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
+            className="px-3 py-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md transition-shadow focus:outline-none focus:ring-2 focus:ring-electric-blue focus:border-electric-blue"
           />
         </label>
 
@@ -61,7 +61,7 @@ export function OrganizerCreateEventPage() {
               max={maxBoundCents}
               value={priceCents}
               onChange={(e) => setPriceCents(Number(e.target.value))}
-              className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-body-md"
+              className="px-3 py-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest font-mono text-body-md transition-shadow focus:outline-none focus:ring-2 focus:ring-electric-blue focus:border-electric-blue"
             />
           </label>
           <label className="flex flex-col gap-1 text-label-md">
@@ -71,21 +71,29 @@ export function OrganizerCreateEventPage() {
               min={1}
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
-              className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-body-md"
+              className="px-3 py-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest font-mono text-body-md transition-shadow focus:outline-none focus:ring-2 focus:ring-electric-blue focus:border-electric-blue"
             />
           </label>
         </div>
 
         <button
           type="submit"
-          className="self-start px-6 py-2.5 rounded bg-electric-blue text-light-on-primary font-label text-label-lg hover:opacity-90"
+          className="self-start inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-lg shadow-brand hover:brightness-110 transition duration-state-change"
         >
-          Publish Draft Event
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+            publish
+          </span>
+          Publish draft event
         </button>
 
         {submitted && (
-          <div className="p-3 rounded bg-success-container text-on-success-container text-body-sm">
-            Draft prepared for <strong>{title}</strong> ({formatMoney(priceCents)} × {quantity} tickets).
+          <div className="inline-flex items-start gap-2 p-3.5 rounded-lg bg-success-container text-on-success-container text-body-sm animate-fade-in-up">
+            <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
+              check_circle
+            </span>
+            <span>
+              Draft prepared for <strong>{title}</strong> ({formatMoney(priceCents)} × {quantity} tickets).
+            </span>
           </div>
         )}
       </form>
