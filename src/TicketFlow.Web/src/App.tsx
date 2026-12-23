@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth, type UserRole } from './auth/AuthContext';
 import { AuthGate } from './components/AuthGate';
+import { ChatWidget } from './components/ChatWidget';
 import { Layout } from './components/Layout';
+import { AccountPage } from './pages/AccountPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminSecurityAuditPage } from './pages/AdminSecurityAuditPage';
 import { CustomerDashboardPage } from './pages/CustomerDashboardPage';
@@ -101,6 +103,14 @@ export function App() {
             }
           />
           <Route
+            path="/account"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'client', 'admin']} areaLabel="Mon compte">
+                <AccountPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/security"
             element={
               <ProtectedRoute areaLabel="Security & Passkey Settings">
@@ -157,6 +167,7 @@ export function App() {
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <ChatWidget />
       </BrowserRouter>
     </AuthProvider>
   );

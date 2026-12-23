@@ -15,6 +15,12 @@ export default {
         'brand-cyan': '#00C2EC',
         'brand-sky': '#2E8BFF',
 
+        // ── Accent « OrthoFlow / Clinical Precision » : teal chirurgical ──
+        'surgical-teal': '#0D9488',
+        'surgical-teal-dark': '#0F766E',
+        'surgical-teal-container': '#F0FDFA',
+        'on-surgical-teal-container': '#115E59',
+
         // ── Sémantique (standard, conservé) ──
         'success': '#12B76A',
         'on-success': '#16261E',
