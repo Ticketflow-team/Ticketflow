@@ -4,11 +4,19 @@ import { MOCK_AUDIT_LOG } from '../data/mockData';
 export function AdminSecurityAuditPage() {
   return (
     <DashboardShell portal="admin" title="Security & Hash-Chained Audit Logs">
-      <p className="text-body-md text-light-on-surface-variant -mt-2">
-        Append-only tamper-evident ledger (SHA256(PrevHash + payload), T08 / OWASP A09).
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 -mt-2">
+        <p className="text-body-md text-light-on-surface-variant">
+          Append-only tamper-evident ledger (SHA256(PrevHash + payload), T08 / OWASP A09).
+        </p>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-success-container text-on-success-container px-3 py-1 font-label text-label-sm">
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+            verified
+          </span>
+          Chain integrity verified
+        </span>
+      </div>
 
-      <div className="bg-midnight-navy text-light-inverse-on-surface rounded-md border border-dark-outline overflow-x-auto">
+      <div className="bg-midnight-navy text-light-inverse-on-surface rounded-2xl border border-white/10 shadow-elevated overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead className="bg-dark-surface-container text-label-md text-dark-on-surface-variant">
             <tr>

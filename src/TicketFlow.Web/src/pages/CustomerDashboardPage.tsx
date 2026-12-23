@@ -4,6 +4,7 @@ import { formatMoney } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { DashboardShell } from '../components/DashboardShell';
 import { SHOWCASE_EVENTS } from '../data/mockData';
+import { Badge } from '../components/ui';
 
 export function CustomerDashboardPage() {
   const { userName } = useAuth();
@@ -28,7 +29,7 @@ export function CustomerDashboardPage() {
       actions={
         <Link
           to="/events"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-deep-navy transition-colors"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-md shadow-brand hover:brightness-110 transition duration-state-change"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">explore</span>
           <span>Explore events</span>
@@ -38,7 +39,7 @@ export function CustomerDashboardPage() {
       {/* Next Event Countdown Banner */}
       <section
         aria-label="Next upcoming event"
-        className="relative bg-midnight-navy text-light-inverse-on-surface rounded-md overflow-hidden border border-dark-outline-variant"
+        className="relative bg-midnight-navy text-light-inverse-on-surface rounded-2xl overflow-hidden border border-white/10 shadow-elevated"
       >
         <img
           src="/images/hero-stage.png"
@@ -59,7 +60,7 @@ export function CustomerDashboardPage() {
             </p>
           </div>
           <div className="lg:col-span-5 flex flex-wrap items-center lg:justify-end gap-3">
-            <div className="flex items-center gap-2 bg-midnight-navy/90 border border-dark-outline rounded px-3 py-2">
+            <div className="flex items-center gap-2 bg-white/[0.06] border border-white/10 backdrop-blur-md rounded-xl px-3 py-2">
               <div className="flex flex-col items-center px-1.5">
                 <span className="font-headline text-title-lg text-light-inverse-on-surface tabular-nums">08</span>
                 <span className="font-label text-label-sm text-dark-on-surface-variant">Days</span>
@@ -77,7 +78,7 @@ export function CustomerDashboardPage() {
             </div>
             <Link
               to={`/tickets/${featured.id}`}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-light-on-primary font-label text-label-lg hover:bg-light-primary transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-lg shadow-brand hover:brightness-110 transition duration-state-change shrink-0"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_2</span>
               <span>Open QR pass</span>
@@ -98,7 +99,7 @@ export function CustomerDashboardPage() {
           {SHOWCASE_EVENTS.slice(0, 2).map((ev, idx) => (
             <div
               key={ev.id}
-              className="bg-light-surface rounded-md border border-light-outline-variant overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="bg-light-surface rounded-2xl border border-light-outline-variant shadow-card overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <img
@@ -106,11 +107,11 @@ export function CustomerDashboardPage() {
                   alt={ev.title}
                   className="sm:w-36 h-32 sm:h-28 object-cover shrink-0"
                 />
-                <div className="p-4 sm:py-3 sm:px-0">
-                  <span className="px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-md">
+                <div className="p-4 sm:py-3 sm:px-0 flex flex-col gap-1.5 items-start">
+                  <Badge tone="success" dot>
                     Valid · Ed25519 Signed
-                  </span>
-                  <h3 className="font-title text-title-md mt-2">{ev.title}</h3>
+                  </Badge>
+                  <h3 className="font-title text-title-md text-light-on-surface">{ev.title}</h3>
                   <p className="text-body-sm text-light-on-surface-variant">
                     {ev.venue} · Ticket #TF-2026-00{idx + 1}
                   </p>
@@ -119,7 +120,7 @@ export function CustomerDashboardPage() {
               <div className="px-4 pb-4 sm:p-4">
                 <Link
                   to={`/tickets/${ev.id}`}
-                  className="block px-4 py-2.5 rounded bg-electric-blue text-light-on-primary font-label text-label-md hover:opacity-90 text-center whitespace-nowrap"
+                  className="block px-4 py-2.5 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-md shadow-brand hover:brightness-110 transition duration-state-change text-center whitespace-nowrap"
                 >
                   Open QR Pass
                 </Link>
@@ -129,10 +130,12 @@ export function CustomerDashboardPage() {
         </section>
 
         {/* UC10 Read-Only AI Assistant */}
-        <aside className="lg:col-span-4 bg-light-surface rounded-md border border-light-outline-variant p-5 flex flex-col gap-3">
-          <div className="flex items-center gap-2 font-title text-title-md">
-            <span className="material-symbols-outlined text-violet-accent" aria-hidden="true">smart_toy</span>
-            <span>Guardian AI Assistant (Read-Only)</span>
+        <aside className="lg:col-span-4 bg-light-surface rounded-2xl border border-light-outline-variant shadow-card p-5 flex flex-col gap-3">
+          <div className="flex items-center gap-2 font-title text-title-md text-light-on-surface">
+            <span className="w-9 h-9 rounded-lg bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+              <span className="material-symbols-outlined text-[20px]">smart_toy</span>
+            </span>
+            <span>Guardian AI Assistant</span>
           </div>
           <p className="text-body-sm text-light-on-surface-variant">
             Answers questions about your orders &amp; venue rules. PII is redacted before external LLM calls (T27).
@@ -142,18 +145,18 @@ export function CustomerDashboardPage() {
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask about your ticket or order..."
-              className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
+              placeholder="Ask about your ticket or order…"
+              className="px-3 py-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md transition-shadow focus:outline-none focus:ring-2 focus:ring-electric-blue focus:border-electric-blue"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded bg-midnight-navy text-light-inverse-on-surface font-label text-label-md"
+              className="px-4 py-2.5 rounded-lg bg-midnight-navy text-light-inverse-on-surface font-label text-label-md hover:bg-deep-navy transition-colors"
             >
               Ask Assistant
             </button>
           </form>
           {aiReply && (
-            <div className="p-3 rounded bg-light-secondary-container text-light-on-secondary-container text-body-sm">
+            <div className="p-3 rounded-lg bg-light-secondary-container text-light-on-secondary-container text-body-sm animate-fade-in-up">
               {aiReply}
             </div>
           )}
@@ -177,11 +180,15 @@ export function CustomerDashboardPage() {
             return (
               <article
                 key={ev.id}
-                className="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between"
+                className="group bg-light-surface border border-light-outline-variant rounded-2xl overflow-hidden flex flex-col justify-between shadow-card hover:shadow-card-hover hover:-translate-y-1 transition duration-surface-enter ease-surface-enter"
               >
-                <div className="relative">
-                  <img src={ev.imageUrl} alt={ev.title} className="h-36 w-full object-cover" />
-                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-midnight-navy/90 text-light-inverse-on-surface font-label text-label-sm">
+                <div className="relative overflow-hidden">
+                  <img
+                    src={ev.imageUrl}
+                    alt={ev.title}
+                    className="h-36 w-full object-cover transition-transform duration-500 ease-surface-enter group-hover:scale-105"
+                  />
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-midnight-navy/85 backdrop-blur-sm text-light-inverse-on-surface font-label text-label-sm">
                     {ev.city}
                   </span>
                 </div>
@@ -194,7 +201,7 @@ export function CustomerDashboardPage() {
                   </div>
                   <Link
                     to={`/events/${ev.id}`}
-                    className="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-deep-navy shrink-0"
+                    className="px-3.5 py-1.5 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-sm shadow-brand hover:brightness-110 transition duration-state-change shrink-0"
                   >
                     Book
                   </Link>

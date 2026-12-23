@@ -12,13 +12,13 @@ export function OrganizerDashboardPage() {
         <div className="flex gap-2">
           <Link
             to="/organizer/orders"
-            className="hidden sm:inline-flex px-3.5 py-2 rounded border border-light-outline-variant bg-light-surface font-label text-label-md"
+            className="hidden sm:inline-flex px-3.5 py-2 rounded-lg border border-light-outline-variant bg-light-surface font-label text-label-md hover:border-light-outline hover:bg-light-surface-container-low transition-colors"
           >
             Orders &amp; Attendees
           </Link>
           <Link
             to="/organizer/events/new"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-electric-blue text-light-on-primary font-label text-label-md"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-md shadow-brand hover:brightness-110 transition duration-state-change"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
             <span>Create event</span>
@@ -29,7 +29,7 @@ export function OrganizerDashboardPage() {
       {/* Live Box Office Pulse Banner */}
       <section
         aria-label="Live box office status"
-        className="relative bg-midnight-navy text-light-inverse-on-surface rounded-md overflow-hidden border border-dark-outline-variant shadow-sm"
+        className="relative bg-midnight-navy text-light-inverse-on-surface rounded-2xl overflow-hidden border border-white/10 shadow-elevated"
       >
         <img
           src="/images/hero-stage.png"
@@ -50,7 +50,7 @@ export function OrganizerDashboardPage() {
           </div>
           <Link
             to="/organizer/events/new"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-electric-blue text-light-on-primary font-label text-label-md hover:bg-light-primary shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-md shadow-brand hover:brightness-110 transition duration-state-change shrink-0"
           >
             <span>Manage live event</span>
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
@@ -60,7 +60,7 @@ export function OrganizerDashboardPage() {
 
       {/* KPI Row (4 Cards matching Stitch) */}
       <section aria-label="Key metrics" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <article className="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-3 shadow-sm">
+        <article className="bg-light-surface border border-light-outline-variant rounded-2xl p-5 flex flex-col gap-3 shadow-card hover:shadow-card-hover transition-shadow duration-surface-enter">
           <header className="flex items-center justify-between gap-2">
             <h2 className="font-label text-label-md text-light-on-surface-variant">Gross ticket revenue</h2>
             <span className="w-8 h-8 rounded bg-light-primary-container text-light-primary flex items-center justify-center">
@@ -73,7 +73,7 @@ export function OrganizerDashboardPage() {
           </div>
         </article>
 
-        <article className="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-3 shadow-sm">
+        <article className="bg-light-surface border border-light-outline-variant rounded-2xl p-5 flex flex-col gap-3 shadow-card hover:shadow-card-hover transition-shadow duration-surface-enter">
           <header className="flex items-center justify-between gap-2">
             <h2 className="font-label text-label-md text-light-on-surface-variant">Tickets sold (30d)</h2>
             <span className="w-8 h-8 rounded bg-light-secondary-container text-light-secondary flex items-center justify-center">
@@ -86,7 +86,7 @@ export function OrganizerDashboardPage() {
           </div>
         </article>
 
-        <article className="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-3 shadow-sm">
+        <article className="bg-light-surface border border-light-outline-variant rounded-2xl p-5 flex flex-col gap-3 shadow-card hover:shadow-card-hover transition-shadow duration-surface-enter">
           <header className="flex items-center justify-between gap-2">
             <h2 className="font-label text-label-md text-light-on-surface-variant">Active events</h2>
             <span className="w-8 h-8 rounded bg-light-primary-container text-light-primary flex items-center justify-center">
@@ -99,7 +99,7 @@ export function OrganizerDashboardPage() {
           </div>
         </article>
 
-        <article className="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-3 shadow-sm">
+        <article className="bg-light-surface border border-light-outline-variant rounded-2xl p-5 flex flex-col gap-3 shadow-card hover:shadow-card-hover transition-shadow duration-surface-enter">
           <header className="flex items-center justify-between gap-2">
             <h2 className="font-label text-label-md text-light-on-surface-variant">Checkout conversion</h2>
             <span className="w-8 h-8 rounded bg-success-container text-on-success-container flex items-center justify-center">
@@ -115,7 +115,7 @@ export function OrganizerDashboardPage() {
 
       {/* Sales Trend & Event Performance */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col gap-5 shadow-sm">
+        <div className="lg:col-span-8 bg-light-surface border border-light-outline-variant rounded-2xl p-6 flex flex-col gap-5 shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-col">
               <h2 className="font-title text-title-lg text-light-on-surface">Ticket sales trend</h2>
@@ -148,7 +148,7 @@ export function OrganizerDashboardPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col gap-4 shadow-sm">
+        <div className="lg:col-span-4 bg-light-surface border border-light-outline-variant rounded-2xl p-6 flex flex-col gap-4 shadow-card">
           <h2 className="font-title text-title-lg text-light-on-surface">Event performance</h2>
           <div className="flex flex-col gap-4">
             {SHOWCASE_EVENTS.slice(0, 3).map((ev, idx) => {
@@ -175,9 +175,9 @@ export function OrganizerDashboardPage() {
       </section>
 
       {/* Your Events */}
-      <section className="bg-light-surface rounded-md border border-light-outline-variant p-5 flex flex-col gap-3">
+      <section className="bg-light-surface rounded-2xl border border-light-outline-variant shadow-card p-6 flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-title text-title-lg">Published Events &amp; Inventory</h2>
+          <h2 className="font-title text-title-lg text-light-on-surface">Published Events &amp; Inventory</h2>
           <Link to="/organizer/orders" className="font-label text-label-md text-light-primary hover:underline">
             Orders &amp; attendees →
           </Link>
