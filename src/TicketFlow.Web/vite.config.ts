@@ -67,4 +67,16 @@ export default defineConfig({
       },
     },
   },
+  // Le build de prod (dist) est servi par `vite preview` (port 4173) ; comme le serveur dev,
+  // on proxifie /api vers l'API .NET pour tester le parcours complet (checkout → Stripe) en UI stylée.
+  preview: {
+    port: 4173,
+    strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5145',
+        changeOrigin: true,
+      },
+    },
+  },
 });
