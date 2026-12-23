@@ -159,13 +159,14 @@ export async function updateMyProfile(
 
 export interface AssistantAnswerDto {
   answer: string;
-  suggestions: string[];
+  citations: string[];
+  executedTools: string[];
   usedAi: boolean;
 }
 
 /**
- * Chatbot d'assistance client (lecture seule). La route est publique ; si un jeton est fourni,
- * le serveur enrichit le contexte avec les commandes de l'utilisateur (scopées, anti-BOLA).
+ * Assistant IA (UC10 / DEV-25), lecture seule. La route exige une authentification :
+ * le serveur n'exécute que des outils scopés au jeton JWT de l'utilisateur (anti-BOLA).
  */
 export async function askAssistant(
   message: string,

@@ -2,51 +2,47 @@ namespace TicketFlow.Api.Modules;
 
 using TicketFlow.Application.Abstractions;
 using TicketFlow.Application.Ai;
-using TicketFlow.Application.Catalog;
-
-/// <summary>Entrée du chatbot d'assistance client (question en texte libre).</summary>
-public sealed record AssistantAskRequestDto(string Message);
+using TicketFlow.Application.Contracts;
 
 /// <summary>
-/// Tranche verticale Assistant (chatbot client) : expose <c>POST /api/assistant/ask</c>.
-/// Route PUBLIQUE (<c>AllowAnonymous</c>) — le visiteur peut poser des questions générales ;
-/// si un jeton est présent, le handler enrichit le contexte avec les commandes de l'utilisateur
-/// (scopées <c>UserId</c>, anti-BOLA). L'assistant est en LECTURE SEULE et passe par la
-/// passerelle LLM sécurisée DEV-23 (purpose allowlisté, redaction PII, schéma strict, quota).
+/// Tranche verticale Assistant IA (UC10 / DEV-25, owner D) — RAG sur données publiques
+/// et outils strictement en lecture seule liés au jeton JWT de l'utilisateur courant (anti-BOLA T04).
 /// </summary>
 public static class AssistantModule
 {
-    public static IServiceCollection AddAssistantModule(this IServiceCollection services)
-    {
-        ArgumentNullException.ThrowIfNull(services);
-
-        services.AddScoped<IAssistantService>(sp => new AskAssistantHandler(
-            sp.GetRequiredService<ILlmGateway>(),
-            sp.GetService<ICatalogQueries>(),
-            sp.GetService<IAppDbContext>(),
-            sp.GetService<ICurrentUser>()));
-
-        return services;
-    }
-
     public static IEndpointRouteBuilder MapAssistantModule(this IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
 
-        // POST /api/assistant/ask → 200 AssistantAnswerDto. Public ; jamais de donnée d'autrui.
+        // POST /api/assistant/ask → 200 AssistantReplyDto (utilisateur authentifié ; outils lecture seule scoppés JWT).
         app.MapPost("/api/assistant/ask", async (
-            AssistantAskRequestDto dto,
+            AiAssistantRequestDto dto,
             HttpContext http,
-            IAssistantService assistant,
+            ICurrentUser currentUser,
+            IAssistantService assistantService,
             CancellationToken ct) =>
         {
             http.Response.Headers.CacheControl = "no-store";
 
-            var result = await assistant.AskAsync(new AskAssistantQuery(dto?.Message ?? string.Empty), ct);
+            // L'identité provient EXCLUSIVEMENT du jeton JWT validé (jamais du corps de la requête — T04).
+            var userId = currentUser.UserId;
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Results.Unauthorized();
+            }
+
+            var result = await assistantService.AskAsync(
+                new AskAssistantCommand(userId, dto.Message),
+                ct);
+
             if (result.IsFailure)
             {
+                var status = string.Equals(result.ErrorCode, "UNAUTHENTICATED", StringComparison.Ordinal)
+                    ? StatusCodes.Status401Unauthorized
+                    : StatusCodes.Status400BadRequest;
+
                 return Results.Problem(
-                    statusCode: StatusCodes.Status400BadRequest,
+                    statusCode: status,
                     title: result.ErrorCode ?? "ASSISTANT_ERROR",
                     detail: result.Error,
                     type: "https://tools.ietf.org/html/rfc9457",
@@ -55,7 +51,7 @@ public static class AssistantModule
 
             return Results.Ok(result.Value);
         })
-        .AllowAnonymous()
+        .RequireAuthorization()
         .WithTags("Assistant")
         .WithName("AskAssistant");
 

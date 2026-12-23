@@ -7,6 +7,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using TicketFlow.Application.Abstractions;
 using TicketFlow.Application.Ai;
+using TicketFlow.Application.Catalog;
+using TicketFlow.Application.Ordering;
+using TicketFlow.Application.Ticketing;
 using TicketFlow.Infrastructure.Persistence;
 
 /// <summary>
@@ -31,9 +34,6 @@ public static class AiServiceCollectionExtensions
 
         // Register DEV-24 UC9 Anti-Fraud LLM purpose policy, collusion graph, and handler.
         TryAddLlmPurposePolicy(services, FraudExplanationPolicy.Create());
-
-        // Register the customer-support assistant (chatbot) LLM purpose policy into the allowlist.
-        TryAddLlmPurposePolicy(services, AssistantAnswerPolicy.Create());
         services.TryAddSingleton<IFraudSignalGraph>(_ => new InMemoryFraudSignalGraph());
         services.AddScoped<IFraudAssessmentService>(sp => new AssessOrderFraudHandler(
             sp.GetRequiredService<IFraudSignalGraph>(),
@@ -42,6 +42,16 @@ public static class AiServiceCollectionExtensions
             sp.GetService<IAppDbContext>(),
             sp.GetService<IAuditLog>(),
             sp.GetService<ICurrentUser>()));
+
+        // Register DEV-25 UC10 Assistant LLM purpose policy, read-only tool runner, and handler.
+        TryAddLlmPurposePolicy(services, AssistantAnswerPolicy.Create());
+        services.AddScoped<IAssistantToolRunner>(sp => new AssistantToolRunner(
+            sp.GetService<ICatalogQueries>(),
+            sp.GetService<IOrderQueries>(),
+            sp.GetService<ITicketQueries>()));
+        services.AddScoped<IAssistantService>(sp => new AskAssistantHandler(
+            sp.GetRequiredService<IAssistantToolRunner>(),
+            sp.GetService<ILlmGateway>()));
 
         services.TryAddSingleton<ILlmPurposeRegistry>(sp =>
             new InMemoryLlmPurposeRegistry(sp.GetServices<LlmPurposePolicy>()));
