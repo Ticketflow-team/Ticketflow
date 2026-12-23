@@ -1,6 +1,6 @@
 import { UserManager, type User } from 'oidc-client-ts';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { oidcSettings } from './oidcConfig';
+import { oidcSettings, registrationSettings } from './oidcConfig';
 import { extractRoles, getHomeRouteForRoles, type UserRole } from './roleRouting';
 
 export { extractRoles, getHomeRouteForRoles, type UserRole };
@@ -24,6 +24,7 @@ const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const userManager = useMemo(() => new UserManager(oidcSettings), []);
+  const registrationManager = useMemo(() => new UserManager(registrationSettings), []);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -73,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     accessToken: user?.access_token ?? null,
     homeRoute: getHomeRouteForRoles(roles),
     signIn: () => userManager.signinRedirect(),
-    signUp: () => userManager.signinRedirect({ prompt: 'create' }),
+    signUp: () => registrationManager.signinRedirect(),
     signInWithGoogle: () => userManager.signinRedirect({ extraQueryParams: { kc_idp_hint: 'google' } }),
     signOut: () => userManager.signoutRedirect(),
     hasRole: (role: UserRole) => roles.includes(role),
