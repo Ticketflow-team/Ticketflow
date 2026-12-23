@@ -27,7 +27,7 @@
     "oauth2DevicePollingInterval":  5,
     "enabled":  true,
     "sslRequired":  "external",
-    "registrationAllowed":  false,
+    "registrationAllowed":  true,
     "registrationEmailAsUsername":  false,
     "rememberMe":  false,
     "verifyEmail":  false,
@@ -55,7 +55,8 @@
                                     "composites":  {
                                                        "realm":  [
                                                                      "offline_access",
-                                                                     "uma_authorization"
+                                                                     "uma_authorization",
+                                                                     "customer"
                                                                  ],
                                                        "client":  {
                                                                       "account":  [
@@ -1011,10 +1012,12 @@
                         "alwaysDisplayInConsole":  false,
                         "clientAuthenticatorType":  "client-secret",
                         "redirectUris":  [
-                                             "http://localhost:5173/*"
+                                             "http://localhost:5173/*",
+                                             "http://localhost:4173/*"
                                          ],
                         "webOrigins":  [
-                                           "http://localhost:5173"
+                                           "http://localhost:5173",
+                                           "http://localhost:4173"
                                        ],
                         "notBefore":  0,
                         "bearerOnly":  false,
