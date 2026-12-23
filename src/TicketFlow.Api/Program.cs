@@ -138,6 +138,15 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging") 
     app.MapOpenApi();
 }
 
+// ── DEV : jeu de démonstration (événements vitrine en base → parcours d'achat sandbox réel) ──
+// Idempotent et strictement limité à Development ; ne touche jamais une base de production.
+if (app.Environment.IsDevelopment())
+{
+    await using var seedScope = app.Services.CreateAsyncScope();
+    var seedDb = seedScope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DevShowcaseSeeder.SeedAsync(seedDb);
+}
+
 // ── T08 & DEV-06 : Corrélation, Fail-Closed ProblemDetails & Idempotence ─────────
 app.Use(async (context, next) =>
 {
