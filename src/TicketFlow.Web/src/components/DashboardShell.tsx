@@ -84,25 +84,21 @@ export function DashboardShell({
       .join('') || 'TF';
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center justify-between gap-2 px-3 py-2.5 rounded font-label text-label-md transition-colors ${
+    `group relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg font-label text-label-md transition-colors duration-state-change ${
       isActive
-        ? 'bg-light-primary text-light-on-primary shadow-sm'
-        : 'text-dark-on-surface-variant hover:bg-white/10 hover:text-light-inverse-on-surface'
+        ? 'bg-electric-blue text-light-on-primary shadow-brand'
+        : 'text-dark-on-surface-variant hover:bg-white/[0.07] hover:text-light-inverse-on-surface'
     }`;
 
   return (
     <div className="min-h-screen flex bg-light-background text-light-on-surface font-body">
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 sticky top-3 h-[calc(100vh-1.5rem)] m-3 rounded-xl bg-gradient-to-b from-midnight-navy to-deep-navy text-light-inverse-on-surface border border-dark-outline-variant shadow-lg justify-between p-5 z-30">
+      <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 sticky top-3 h-[calc(100vh-1.5rem)] m-3 rounded-2xl bg-gradient-to-b from-midnight-navy to-deep-navy text-light-inverse-on-surface border border-white/10 shadow-elevated justify-between p-5 z-30">
         <div className="flex flex-col gap-7">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className={`w-8 h-8 rounded flex items-center justify-center shadow-sm ${config.brandBg}`}>
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                {config.brandIcon}
-              </span>
-            </div>
+          <Link to="/" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+            <img src="/logo-ticket.png" alt="" aria-hidden="true" className="w-9 h-9 object-contain shrink-0" />
             <div className="flex flex-col">
-              <span className="font-headline text-title-md text-light-inverse-on-surface">TicketFlow</span>
+              <span className="font-headline text-title-md text-light-inverse-on-surface leading-tight">TicketFlow</span>
               <span className="font-label text-label-sm text-dark-on-surface-variant">{config.subtitle}</span>
             </div>
           </Link>
@@ -128,7 +124,7 @@ export function DashboardShell({
 
         <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">
+            <div className="w-9 h-9 rounded-full bg-brand-gradient text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0 shadow-brand">
               {initials}
             </div>
             <div className="flex flex-col min-w-0">
@@ -152,7 +148,7 @@ export function DashboardShell({
             <button
               type="button"
               onClick={() => void signIn()}
-              className="w-full py-2 px-3 rounded bg-electric-blue hover:opacity-90 text-light-on-primary font-label text-label-md flex items-center justify-center gap-2 transition-opacity"
+              className="w-full py-2 px-3 rounded-lg bg-electric-blue hover:brightness-110 text-light-on-primary font-label text-label-md flex items-center justify-center gap-2 shadow-brand transition duration-state-change"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 login
@@ -185,7 +181,7 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={() => void signIn()}
-                className="lg:hidden px-3 py-2 rounded bg-electric-blue text-light-on-primary font-label text-label-md"
+                className="lg:hidden px-3 py-2 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-md shadow-brand"
               >
                 Sign in
               </button>
