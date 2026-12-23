@@ -173,6 +173,9 @@ app.MapAdminModule();
 // ── DEV-24 : Endpoints anti-fraude UC9 (/api/admin/fraud/*, AdminOnly) ───────────
 app.MapFraudModule();
 
+// ── DEV-25 : Endpoint assistant IA UC10 (/api/assistant/ask, authentifié, lecture seule) ─
+app.MapAssistantModule();
+
 // ── Endpoints de santé (readiness/liveness) — P1, P12 & P18 ───────────────────
 app.MapGet("/health", () =>
 {
