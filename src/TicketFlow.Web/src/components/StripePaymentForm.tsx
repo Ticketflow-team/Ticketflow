@@ -9,7 +9,22 @@ import { formatMoney } from '../api/client';
  * Le back-end TicketFlow ne reçoit jamais de PAN, uniquement un PaymentIntent opaque (pi_...).
  */
 const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? '';
-const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
+
+/**
+ * Chargement PARESSEUX + mémoïsé de Stripe.js. Appeler `loadStripe` au niveau module injecterait
+ * le script `js.stripe.com` pendant l'évaluation des imports ESM — AVANT que `main.tsx` n'enregistre
+ * la politique Trusted Types — ce que la CSP `require-trusted-types-for 'script'` bloque alors
+ * définitivement. En différant l'appel au rendu (après `initTrustedTypes`), l'injection passe par la
+ * politique et n'a lieu qu'une seule fois.
+ */
+let stripePromiseSingleton: ReturnType<typeof loadStripe> | null = null;
+function getStripePromise(): ReturnType<typeof loadStripe> | null {
+  if (!publishableKey) {
+    return null;
+  }
+  stripePromiseSingleton ??= loadStripe(publishableKey);
+  return stripePromiseSingleton;
+}
 
 interface CheckoutInnerProps {
   amountCents: number;
@@ -78,6 +93,7 @@ export function StripePaymentForm({
   currency,
   onSuccess,
 }: StripePaymentFormProps) {
+  const stripePromise = useMemo(getStripePromise, []);
   const options = useMemo(
     () => (clientSecret ? { clientSecret } : undefined),
     [clientSecret],
