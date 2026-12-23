@@ -95,3 +95,23 @@ public sealed record AuditDto(
 public sealed record ProfileDto(
     string UserId,
     IReadOnlyList<string> Roles);
+
+// ── Profil client détaillé (« Mon compte ») ────────────────────────────────────
+public sealed record ProfileDetailsDto(
+    string UserId,
+    string DisplayName,
+    string? Phone,
+    string? City,
+    string? Country,
+    string PreferredLanguage,
+    bool MarketingEmailsOptIn,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
+
+public sealed record UpdateProfileDto(
+    string DisplayName,
+    string? Phone,
+    string? City,
+    string? Country,
+    string PreferredLanguage,
+    bool MarketingEmailsOptIn);

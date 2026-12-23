@@ -29,6 +29,7 @@ const PORTAL_CONFIG: Record<
     roleHint: 'Passkey protected',
     items: [
       { to: '/dashboard', label: 'My Tickets', icon: 'qr_code_2', badge: '2', end: true },
+      { to: '/account', label: 'Mon compte', icon: 'account_circle' },
       { to: '/events', label: 'Explore Events', icon: 'explore' },
       { to: '/security', label: 'Security & Passkeys', icon: 'passkey' },
       { to: '/', label: 'Public Landing', icon: 'home', end: true },

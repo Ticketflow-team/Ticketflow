@@ -523,3 +523,9 @@ defectdojo-sync-summary.md
 
 # Preuves visuelles locales (captures/sorties rendues) — non versionne
 /images/
+
+# Maquettes de reference (exports Stitch + archives) — materiel de design local, non versionne
+/Desgine/
+
+# Scratch de l'automatisation navigateur (Playwright MCP) — non versionne
+/.playwright-mcp/
