@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 const PRIMARY_NAV = [
   { label: 'Discover events', to: '/events', kind: 'route' as const },
   { label: 'Categories', to: '/events?category=Concerts', kind: 'link' as const },
-  { label: 'Guardian security', to: '/#trust-security', kind: 'anchor' as const },
   { label: 'For organizers', to: '/organizer', kind: 'route' as const },
 ];
 
@@ -254,11 +253,6 @@ export function Layout({ children }: { children: ReactNode }) {
                 Security &amp; Trust
               </h3>
               <ul className="mt-4 space-y-3 text-body-md">
-                <li>
-                  <a href="/#trust-security" className="hover:text-light-inverse-on-surface transition-colors">
-                    Guardian security model
-                  </a>
-                </li>
                 <li>
                   <Link to="/admin/audit" className="hover:text-light-inverse-on-surface transition-colors">
                     Hash-chained audit ledger
