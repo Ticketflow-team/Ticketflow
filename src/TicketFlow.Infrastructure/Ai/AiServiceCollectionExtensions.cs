@@ -31,6 +31,9 @@ public static class AiServiceCollectionExtensions
 
         // Register DEV-24 UC9 Anti-Fraud LLM purpose policy, collusion graph, and handler.
         TryAddLlmPurposePolicy(services, FraudExplanationPolicy.Create());
+
+        // Register the customer-support assistant (chatbot) LLM purpose policy into the allowlist.
+        TryAddLlmPurposePolicy(services, AssistantAnswerPolicy.Create());
         services.TryAddSingleton<IFraudSignalGraph>(_ => new InMemoryFraudSignalGraph());
         services.AddScoped<IFraudAssessmentService>(sp => new AssessOrderFraudHandler(
             sp.GetRequiredService<IFraudSignalGraph>(),

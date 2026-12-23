@@ -134,6 +134,9 @@ builder.Services.AddAuditInfrastructure();
 // ── DEV-23 : Passerelle LLM sécurisée (Presidio + Gemini API + JSON Schema + Circuit Breaker) ─
 builder.Services.AddAiInfrastructure(builder.Configuration);
 
+// ── Chatbot d'assistance client (purpose assistant-answer, lecture seule, ancré) ────────────
+builder.Services.AddAssistantModule();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging") || app.Environment.IsEnvironment("Preview"))
@@ -187,6 +190,9 @@ app.MapAdminModule();
 
 // ── DEV-24 : Endpoints anti-fraude UC9 (/api/admin/fraud/*, AdminOnly) ───────────
 app.MapFraudModule();
+
+// ── Chatbot d'assistance client (/api/assistant/ask, public, lecture seule) ──────
+app.MapAssistantModule();
 
 // ── Endpoints de santé (readiness/liveness) — P1, P12 & P18 ───────────────────
 app.MapGet("/health", () =>
