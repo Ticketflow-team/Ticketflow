@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TicketFlow.Domain.Audit;
 using TicketFlow.Domain.Catalog;
 using TicketFlow.Domain.Fraud;
+using TicketFlow.Domain.Identity;
 using TicketFlow.Domain.Ordering;
 using TicketFlow.Domain.Ticketing;
 
@@ -111,5 +112,21 @@ public sealed class FraudScoreConfiguration : IEntityTypeConfiguration<FraudScor
         builder.HasKey(f => f.OrderId);
         builder.Property(f => f.Decision).HasMaxLength(32).IsRequired();
         builder.Property(f => f.Explanation).HasMaxLength(2048).IsRequired();
+    }
+}
+
+public sealed class CustomerProfileConfiguration : IEntityTypeConfiguration<CustomerProfile>
+{
+    public void Configure(EntityTypeBuilder<CustomerProfile> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.HasKey(p => p.Id);
+        builder.Property(p => p.UserId).HasMaxLength(128).IsRequired();
+        builder.HasIndex(p => p.UserId).IsUnique();
+        builder.Property(p => p.DisplayName).HasMaxLength(120).IsRequired();
+        builder.Property(p => p.Phone).HasMaxLength(32);
+        builder.Property(p => p.City).HasMaxLength(100);
+        builder.Property(p => p.Country).HasMaxLength(2);
+        builder.Property(p => p.PreferredLanguage).HasMaxLength(5).IsRequired();
     }
 }

@@ -5,6 +5,7 @@ using TicketFlow.Application.Abstractions;
 using TicketFlow.Domain.Audit;
 using TicketFlow.Domain.Catalog;
 using TicketFlow.Domain.Fraud;
+using TicketFlow.Domain.Identity;
 using TicketFlow.Domain.Ordering;
 using TicketFlow.Domain.Ticketing;
 
@@ -20,6 +21,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
     public DbSet<FraudScore> FraudScores => Set<FraudScore>();
+    public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -429,6 +429,7 @@ public sealed class FraudAssessmentTests : IClassFixture<PostgresFixture>
         public List<WebhookEvent> WebhookEventStore { get; } = [];
         public List<AuditEntry> AuditLogStore { get; } = [];
         public List<FraudScore> FraudScoreStore { get; } = [];
+        public List<TicketFlow.Domain.Identity.CustomerProfile> CustomerProfileStore { get; } = [];
 
         public DbSet<Event> Events => new InMemoryDbSet<Event>(EventStore);
         public DbSet<TicketType> TicketTypes => new InMemoryDbSet<TicketType>(TicketTypeStore);
@@ -439,6 +440,7 @@ public sealed class FraudAssessmentTests : IClassFixture<PostgresFixture>
         public DbSet<WebhookEvent> WebhookEvents => new InMemoryDbSet<WebhookEvent>(WebhookEventStore);
         public DbSet<AuditEntry> AuditLog => new InMemoryDbSet<AuditEntry>(AuditLogStore);
         public DbSet<FraudScore> FraudScores => new InMemoryDbSet<FraudScore>(FraudScoreStore);
+        public DbSet<TicketFlow.Domain.Identity.CustomerProfile> CustomerProfiles => new InMemoryDbSet<TicketFlow.Domain.Identity.CustomerProfile>(CustomerProfileStore);
 
         public Task<int> SaveChangesAsync(CancellationToken ct = default) => Task.FromResult(1);
     }

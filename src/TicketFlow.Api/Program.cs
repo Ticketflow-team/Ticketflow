@@ -102,6 +102,9 @@ builder.Services.AddOpenApi();
 // ── DEV-07 : Identity (Keycloak OIDC/PKCE options, ICurrentUser) ────────────────
 builder.Services.AddIdentityModule(builder.Configuration);
 
+// ── Profil client détaillé (« Mon compte ») : GET/PUT /api/me/profile (ClientOnly) ──
+builder.Services.AddProfileModule();
+
 // ── DEV-12 : Catalogue public (recherche/détail d'événements, UC2) ──────────────
 builder.Services.AddCatalogModule();
 
@@ -165,6 +168,9 @@ app.MapPrometheusScrapingEndpoint().AllowAnonymous();
 
 // ── DEV-07 : Endpoints d'identité (/api/auth/*, /api/me) ────────────────────────
 app.MapIdentityModule();
+
+// ── Profil client « Mon compte » (/api/me/profile, ClientOnly) ───────────────────
+app.MapProfileModule();
 
 // ── DEV-12 : Endpoints catalogue public (/api/events, /api/events/{id}) ──────────
 app.MapCatalogModule();
