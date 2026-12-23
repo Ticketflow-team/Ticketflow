@@ -1,11 +1,59 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { formatMoney } from '../api/client';
 import { SHOWCASE_EVENTS } from '../data/mockData';
+import { Badge, SectionHeading } from '../components/ui';
+
+const CAPABILITIES = [
+  { value: '30s', label: 'Rotating Ed25519 QR lifetime' },
+  { value: '0', label: 'Card numbers stored on our servers' },
+  { value: 'SHA-384', label: 'Subresource integrity on every asset' },
+  { value: '100%', label: 'Server-authoritative ticket pricing' },
+];
+
+const STEPS = [
+  {
+    icon: 'search',
+    title: 'Discover',
+    body: 'Browse verified events with transparent, server-computed pricing — no hidden fees.',
+  },
+  {
+    icon: 'lock',
+    title: 'Secure checkout',
+    body: 'Pay through Stripe SAQ-A. Card data never touches TicketFlow; totals are authoritative.',
+  },
+  {
+    icon: 'passkey',
+    title: 'Passkey wallet',
+    body: 'Your tickets land in a passkey-protected wallet, bound to phishing-resistant WebAuthn.',
+  },
+  {
+    icon: 'qr_code_2',
+    title: 'Scan & enter',
+    body: 'A rotating Ed25519 QR verifies you at the door and defeats screenshot resale.',
+  },
+];
+
+const CATEGORY_ICONS: Record<string, string> = {
+  Concerts: 'library_music',
+  Summits: 'groups',
+  Exhibitions: 'palette',
+  Workshops: 'school',
+  Festivals: 'celebration',
+  Sports: 'sports_soccer',
+};
 
 export function LandingPage() {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
+
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const ev of SHOWCASE_EVENTS) {
+      counts.set(ev.category, (counts.get(ev.category) ?? 0) + 1);
+    }
+    return [...counts.entries()].map(([name, count]) => ({ name, count }));
+  }, []);
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
