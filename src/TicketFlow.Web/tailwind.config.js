@@ -89,6 +89,8 @@ export default {
         md: '12px',
         lg: '16px',
         xl: '20px',
+        '2xl': '24px',
+        '3xl': '32px',
         full: '9999px',
       },
       spacing: {
@@ -126,6 +128,20 @@ export default {
         'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
         'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
       },
+      boxShadow: {
+        xs: '0 1px 2px 0 rgb(13 20 36 / 0.04)',
+        sm: '0 1px 2px 0 rgb(13 20 36 / 0.05), 0 1px 3px 0 rgb(13 20 36 / 0.05)',
+        card: '0 1px 2px rgb(13 20 36 / 0.04), 0 6px 20px -8px rgb(13 20 36 / 0.10)',
+        'card-hover': '0 2px 4px rgb(13 20 36 / 0.05), 0 16px 36px -12px rgb(13 20 36 / 0.18)',
+        elevated: '0 10px 34px -8px rgb(13 20 36 / 0.16), 0 3px 8px -3px rgb(13 20 36 / 0.08)',
+        brand: '0 10px 28px -8px rgb(22 104 247 / 0.45)',
+        focus: '0 0 0 3px rgb(22 104 247 / 0.28)',
+      },
+      backgroundImage: {
+        'brand-gradient': 'linear-gradient(135deg, #3A2AF0 0%, #1668F7 48%, #00C2EC 100%)',
+        'brand-gradient-soft': 'linear-gradient(135deg, #1668F7 0%, #0C8FC7 100%)',
+        'brand-radial': 'radial-gradient(60% 60% at 50% 0%, rgba(22,104,247,0.16) 0%, rgba(22,104,247,0) 100%)',
+      },
       transitionDuration: {
         'state-change': '120ms',
         'surface-enter': '220ms',
@@ -135,6 +151,15 @@ export default {
         'state-change': 'ease-out',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+      keyframes: {
+        'fade-in-up': {
+          '0%': { opacity: '0', transform: 'translateY(8px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in-up': 'fade-in-up 0.4s cubic-bezier(0.2, 0, 0, 1) both',
       },
     },
   },
