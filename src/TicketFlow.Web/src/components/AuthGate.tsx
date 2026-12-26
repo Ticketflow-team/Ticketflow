@@ -1,97 +1,149 @@
-import { Link } from 'react-router-dom';
-import { useAuth } from '../auth/AuthContext';
-import { Layout } from './Layout';
+import { useState } from 'react';
+import { ArrowRight, Building2, Check, ShieldCheck, Ticket, UserRound, WalletCards } from 'lucide-react';
+import { isKeycloakEnabled } from '../lib/keycloak';
+import { PREVIEW_ACCOUNTS, ROLE_LABEL } from '../lib/roles';
+import type { AuthMode, Role, User } from '../types';
+import { Logo } from './Logo';
 
-export function AuthGate({ areaLabel }: { areaLabel: string }) {
-  const { signIn, signUp, signInWithGoogle } = useAuth();
+type GateRole = Extract<Role, 'customer' | 'organizer' | 'admin' | 'controller'>;
+
+type AuthGateProps = {
+  purpose: string;
+  description: string;
+  suggestedRole?: GateRole;
+  onSignIn: (mode: AuthMode) => void;
+  onPreviewSignIn: (user: User) => void;
+};
+
+const ROLE_OPTIONS: GateRole[] = ['customer', 'organizer', 'admin', 'controller'];
+
+const ROLE_ICON: Record<GateRole, typeof Ticket> = {
+  customer: Ticket,
+  organizer: Building2,
+  admin: ShieldCheck,
+  controller: WalletCards,
+};
+
+export function AuthGate({ purpose, description, suggestedRole = 'customer', onSignIn, onPreviewSignIn }: AuthGateProps) {
+  const keycloak = isKeycloakEnabled();
+  const [role, setRole] = useState<GateRole>(suggestedRole);
 
   return (
-    <Layout>
-      <div className="flex-1 flex items-center justify-center px-gutter-md py-16 bg-brand-radial">
-        <div className="max-w-md w-full bg-light-surface border border-light-outline-variant rounded-2xl p-6 sm:p-8 shadow-elevated flex flex-col gap-5 animate-fade-in-up">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-midnight-navy flex items-center justify-center shrink-0 shadow-sm">
-              <img src="/logo-ticket.png" alt="" aria-hidden="true" className="w-8 h-8 object-contain" />
-            </div>
-            <div>
-              <span className="font-label text-label-sm text-light-secondary uppercase tracking-wider">
-                Keycloak OIDC PKCE
+    <section className="gate">
+      <div className="container gate-grid">
+        <div className="gate-copy">
+          <span className="pill pill--glass">
+            <ShieldCheck size={14} aria-hidden="true" />
+            Secure account area
+          </span>
+          <h1>
+            Sign in to open <em>your portal.</em>
+          </h1>
+          <p className="gate-lead">{description}</p>
+          <ul className="gate-benefits">
+            <li>
+              <span>
+                <Ticket size={16} aria-hidden="true" />
               </span>
-              <h1 className="font-headline text-title-lg text-light-on-surface">
-                Do you have an account?
-              </h1>
-            </div>
-          </div>
-
-          <p className="text-body-md text-light-on-surface-variant">
-            Sign in or create a TicketFlow Guardian account to access{' '}
-            <strong className="text-light-on-surface">{areaLabel}</strong>.
-          </p>
-
-          <div className="flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={() => void signIn()}
-              className="w-full py-2.5 px-4 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-lg shadow-brand hover:brightness-110 transition duration-state-change flex items-center justify-center gap-2"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                login
+              <div>
+                <strong>One account for every ticket</strong>
+                <small>Passes, orders and saved events stay together.</small>
+              </div>
+            </li>
+            <li>
+              <span>
+                <ShieldCheck size={16} aria-hidden="true" />
               </span>
-              <span>Sign in to existing account</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void signUp()}
-              className="w-full py-2.5 px-4 rounded-lg bg-midnight-navy text-light-inverse-on-surface font-label text-label-lg hover:bg-deep-navy transition-colors flex items-center justify-center gap-2"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                person_add
+              <div>
+                <strong>Protected by Keycloak</strong>
+                <small>OpenID Connect with PKCE, passkeys and one-time codes.</small>
+              </div>
+            </li>
+            <li>
+              <span>
+                <WalletCards size={16} aria-hidden="true" />
               </span>
-              <span>Create an account (Sign up)</span>
-            </button>
-
-            <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-light-outline-variant" />
-              <span className="px-3 font-label text-label-sm text-light-on-surface-variant">or</span>
-              <div className="flex-grow border-t border-light-outline-variant" />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => void signInWithGoogle()}
-              className="w-full py-2.5 px-4 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low hover:border-light-outline transition-colors flex items-center justify-center gap-2.5"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                />
-              </svg>
-              <span>Continue with Google</span>
-            </button>
-          </div>
-
-          <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between text-body-sm">
-            <Link to="/events" className="font-label text-label-md text-light-primary hover:underline">
-              ← Back to Discover events
-            </Link>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant">PKCE · WebAuthn</span>
+              <div>
+                <strong>Role-aware workspace</strong>
+                <small>Customers, organizers and admins each get the right tools.</small>
+              </div>
+            </li>
+          </ul>
+          <div className="gate-logo">
+            <Logo theme="light" />
           </div>
         </div>
+
+        <div className="gate-card">
+          <span className="eyebrow">{purpose}</span>
+          <h2>{keycloak ? 'Continue with your TicketFlow account' : 'Preview sign-in'}</h2>
+          <p className="gate-card-sub">
+            {keycloak
+              ? 'You will be sent to the secure Keycloak page. After sign-in you come straight back to this page.'
+              : 'Keycloak is not configured in this build. Pick a role to open the portal with a demo account. Set the VITE_KEYCLOAK_* values to use the real sign-in.'}
+          </p>
+
+          {!keycloak && (
+            <div className="gate-roles" role="group" aria-label="Preview role">
+              {ROLE_OPTIONS.map((item) => {
+                const Icon = ROLE_ICON[item];
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    className={`gate-role ${role === item ? 'is-active' : ''}`}
+                    aria-pressed={role === item}
+                    onClick={() => setRole(item)}
+                  >
+                    <Icon size={15} aria-hidden="true" />
+                    {ROLE_LABEL[item]}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {keycloak ? (
+            <>
+              <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => onSignIn('signin')}>
+                Sign in with Keycloak
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+              <button type="button" className="btn btn-ghost btn-block gate-secondary" onClick={() => onSignIn('signup')}>
+                Create a new account
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="gate-preview-user">
+                <span className="ws-avatar">
+                  <UserRound size={16} aria-hidden="true" />
+                </span>
+                <div>
+                  <strong>{PREVIEW_ACCOUNTS[role].name}</strong>
+                  <small>{PREVIEW_ACCOUNTS[role].email}</small>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-lg btn-block"
+                onClick={() => onPreviewSignIn(PREVIEW_ACCOUNTS[role])}
+              >
+                Continue as {ROLE_LABEL[role].toLowerCase()}
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+              <button type="button" className="btn btn-ghost btn-block gate-secondary" onClick={() => onSignIn('signup')}>
+                Create an account instead
+              </button>
+            </>
+          )}
+
+          <p className="gate-note">
+            <Check size={14} aria-hidden="true" />
+            Protected page. You will return here right after sign-in.
+          </p>
+        </div>
       </div>
-    </Layout>
+    </section>
   );
 }

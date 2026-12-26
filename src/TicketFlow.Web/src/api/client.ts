@@ -178,3 +178,66 @@ export async function askAssistant(
     accessToken,
   });
 }
+
+export interface OrganizerRevenueDto {
+  organizerId: string;
+  paidOrdersCount: number;
+  totalRevenueCents: number;
+  currency: string;
+  byEvent: Array<{
+    eventId: string;
+    title: string;
+    paidOrdersCount: number;
+    revenueCents: number;
+  }>;
+}
+
+export async function getOrganizerEvents(accessToken: string | null): Promise<EventDto[]> {
+  return apiFetch<EventDto[]>('/api/organizer/events', { accessToken });
+}
+
+export async function getOrganizerRevenue(accessToken: string | null): Promise<OrganizerRevenueDto> {
+  return apiFetch<OrganizerRevenueDto>('/api/organizer/revenue', { accessToken });
+}
+
+export interface AuditChainVerificationDto {
+  isValid: boolean;
+  entryCount: number;
+  headHash: string | null;
+  brokenAtSeq: number | null;
+}
+
+export async function verifyAuditChain(accessToken: string | null): Promise<AuditChainVerificationDto> {
+  return apiFetch<AuditChainVerificationDto>('/api/admin/audit/verify', { accessToken });
+}
+
+export interface FraudAssessmentRequestDto {
+  orderId: string;
+  buyerId: string;
+  ticketQuantity: number;
+  amountCents: number;
+  ordersInLastMinute: number;
+  accountAgeMinutes: number;
+  ipRiskIndex: number;
+  behaviorNote?: string;
+}
+
+export interface FraudAssessmentDto {
+  orderId: string;
+  score: number;
+  decision: string;
+  triggeredRules: string[];
+  explanation: string;
+  usedAi: boolean;
+}
+
+export async function assessOrderFraud(
+  payload: FraudAssessmentRequestDto,
+  accessToken: string | null,
+): Promise<FraudAssessmentDto> {
+  return apiFetch<FraudAssessmentDto>('/api/admin/fraud/assess', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    accessToken,
+  });
+}

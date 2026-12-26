@@ -11,10 +11,11 @@ describe('TicketFlow.Web Security Hardening (DEV-29 / DEV-30 / DEV-31)', () => {
     expect(html).toContain('https://js.stripe.com');
   });
 
-  it('uses OIDC PKCE (code flow) in sessionStorage', () => {
-    const oidc = fs.readFileSync(path.resolve(process.cwd(), 'src/auth/oidcConfig.ts'), 'utf8');
-    expect(oidc).toContain("response_type: 'code'");
-    expect(oidc).toContain('sessionStorage');
+  it('uses OIDC PKCE (code flow + S256) in sessionStorage', () => {
+    const kc = fs.readFileSync(path.resolve(process.cwd(), 'src/lib/keycloak.ts'), 'utf8');
+    expect(kc).toContain("response_type: 'code'");
+    expect(kc).toContain("code_challenge_method: 'S256'");
+    expect(kc).toContain('sessionStorage');
   });
 
   it('never sends price or amount from CreateOrderDto in API client', () => {

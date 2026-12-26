@@ -1,0 +1,601 @@
+/* ==========================================================================
+   TicketFlow Guardian — brand theme layer
+   Loaded after the base styles so it can refine the shared UI in one place.
+   Palette: midnight navy, electric blue, violet, cyan and surgical teal.
+   Type: Plus Jakarta Sans (display), Instrument Sans (body), Red Hat Mono (data).
+   ========================================================================== */
+
+:root {
+  --ink: #0b1220;
+  --ink-2: #131e33;
+  --paper: #f6f8fc;
+  --mist: #eef2f9;
+  --line: rgba(13, 20, 36, 0.09);
+  --line-strong: rgba(13, 20, 36, 0.16);
+  --muted: #54607a;
+  --blue: #1668f7;
+  --blue-700: #0e4fcc;
+  --blue-soft: #e8f1ff;
+  --cyan: #00c2ec;
+  --lime: #00c2ec;
+  --violet: #4b2ef5;
+  --teal: #0d9488;
+  --success: #12b76a;
+  --warning: #f79009;
+  --error: #f04438;
+  --sky: #78d2f2;
+  --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Red Hat Mono Variable', 'Red Hat Mono', ui-monospace, 'Courier New', monospace;
+}
+
+body {
+  background: var(--paper);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Light glass header ---------- */
+.site-header {
+  border-bottom: 1px solid rgba(13, 20, 36, 0.07);
+  background: rgba(255, 255, 255, 0.76);
+  color: var(--ink);
+  box-shadow: 0 8px 30px rgba(11, 18, 32, 0.05);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+}
+
+.brand--dark .brand-word {
+  color: var(--ink);
+}
+
+.brand--dark .brand-word em {
+  background: linear-gradient(90deg, #1668f7, #00a8cf);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.nav-link {
+  border: 1px solid transparent;
+  color: #46526b;
+}
+
+.nav-link:hover {
+  background: rgba(22, 104, 247, 0.07);
+  color: var(--ink);
+}
+
+.nav-link.is-active {
+  border-color: rgba(22, 104, 247, 0.16);
+  background: linear-gradient(135deg, rgba(22, 104, 247, 0.12), rgba(0, 194, 236, 0.1));
+  color: var(--blue-700);
+}
+
+.header-icon-btn,
+.menu-toggle {
+  border-color: rgba(13, 20, 36, 0.12);
+  color: #3a4660;
+}
+
+.header-icon-btn:hover,
+.menu-toggle:hover {
+  background: rgba(13, 20, 36, 0.06);
+  color: var(--ink);
+}
+
+.count-badge {
+  border-color: #fff;
+  background: var(--blue);
+  color: #fff;
+}
+
+.bag-btn {
+  border-color: rgba(22, 104, 247, 0.22);
+  background: rgba(22, 104, 247, 0.08);
+  color: var(--blue-700);
+}
+
+.bag-btn:hover {
+  background: rgba(22, 104, 247, 0.15);
+}
+
+.bag-count {
+  background: var(--blue);
+  color: #fff;
+}
+
+.header-divider {
+  background: rgba(13, 20, 36, 0.12);
+}
+
+.header-text-btn {
+  color: #2b3650;
+}
+
+.header-text-btn:hover {
+  color: var(--blue-700);
+}
+
+.user-chip {
+  border-color: rgba(13, 20, 36, 0.12);
+  color: var(--ink);
+}
+
+.header-portal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.header-portal-btn:hover {
+  background: #1a2a47;
+}
+
+.mobile-menu {
+  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.98);
+  color: var(--ink);
+  box-shadow: 0 24px 40px rgba(11, 18, 32, 0.12);
+}
+
+.mobile-nav a {
+  border-bottom-color: var(--line);
+  color: var(--ink-2);
+}
+
+.mobile-user strong {
+  color: var(--ink);
+}
+
+.mobile-user small {
+  color: var(--muted);
+}
+
+.nav-dd-panel {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.nav-dd-item:hover {
+  background: var(--blue-soft);
+}
+
+/* ---------- Hero: picture backdrop, no pattern ---------- */
+.hero {
+  background:
+    linear-gradient(100deg, rgba(7, 13, 26, 0.95) 0%, rgba(11, 18, 32, 0.88) 38%, rgba(11, 18, 32, 0.56) 70%, rgba(11, 18, 32, 0.8) 100%),
+    url('/images/hero-marrakech-night.jpg') center 42% / cover no-repeat,
+    #0b1220;
+  color: #fff;
+}
+
+.hero-glow {
+  background: radial-gradient(circle, rgba(22, 104, 247, 0.34), transparent 65%);
+}
+
+.hero-grid-lines {
+  display: none;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 180px;
+  background: linear-gradient(180deg, transparent, rgba(11, 18, 32, 0.5));
+  pointer-events: none;
+}
+
+.hero h1 em {
+  color: var(--sky);
+}
+
+.hero-lead {
+  color: rgba(240, 244, 255, 0.8);
+}
+
+.hero-pill {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(11, 18, 32, 0.42);
+}
+
+.hero-pill .live-dot {
+  background: var(--sky);
+}
+
+.hero-trending button:hover {
+  border-color: rgba(120, 210, 242, 0.5);
+  background: rgba(22, 104, 247, 0.24);
+  color: #fff;
+}
+
+.hero-trust {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(11, 18, 32, 0.62);
+}
+
+.hero-trust strong {
+  background: linear-gradient(120deg, #9fe7ff, #4f8dff);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.hero-ticket-date {
+  background: linear-gradient(150deg, #2b7bff, #1668f7 55%, #4b2ef5);
+  color: #fff;
+}
+
+.hero-ticket-date span {
+  color: rgba(255, 255, 255, 0.86);
+  opacity: 1;
+}
+
+.hero-float-icon {
+  background: #e7f9ee;
+  color: #0b8a55;
+}
+
+.hero-art-caption span {
+  color: var(--sky);
+}
+
+/* Transparent search bar on the picture */
+.search-bar {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Moorish arch for the hero picture (desktop only) */
+@media (min-width: 861px) {
+  .hero-art {
+    border-color: rgba(255, 255, 255, 0.24);
+    border-radius: 190px 190px 30px 30px;
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(255, 255, 255, 0.04);
+  }
+
+  .hero-art img {
+    object-position: 50% 26%;
+  }
+
+  .hero-art-pill {
+    top: 78px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Sections ---------- */
+.featured-section {
+  background:
+    radial-gradient(760px 420px at 92% 4%, rgba(22, 104, 247, 0.08), transparent 62%),
+    radial-gradient(620px 380px at 4% 96%, rgba(0, 194, 236, 0.07), transparent 62%),
+    var(--paper);
+}
+
+.eyebrow:not(.eyebrow--light) {
+  color: var(--blue-700);
+}
+
+.section-head h2 em,
+.detail-block h2 em,
+.voices-quote blockquote em {
+  color: var(--blue-700);
+}
+
+.text-link {
+  border-bottom-color: rgba(22, 104, 247, 0.25);
+  color: var(--blue-700);
+}
+
+.text-link:hover {
+  border-color: var(--blue);
+}
+
+.filter-pill.is-active {
+  border-color: transparent;
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ---------- Event cards ---------- */
+.event-date {
+  background: linear-gradient(155deg, #2b7bff, #1668f7 55%, #4b2ef5);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+
+.event-date span {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.event-badge {
+  background: rgba(11, 18, 32, 0.82);
+  color: #bdeeff;
+}
+
+.event-arrow {
+  background: var(--ink);
+  color: #78d2f2;
+}
+
+.event-card:hover .event-arrow {
+  background: var(--blue);
+  color: #fff;
+}
+
+.event-title a:hover {
+  color: var(--blue-700);
+}
+
+.event-price strong {
+  color: var(--blue-700);
+}
+
+/* ---------- Marquee band ---------- */
+.marquee {
+  margin: 0;
+  transform: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(90deg, rgba(11, 18, 32, 0.88) 0%, rgba(19, 30, 51, 0.88) 50%, rgba(11, 18, 32, 0.88) 100%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #e2e8f0;
+}
+
+.marquee-group i {
+  color: #38bdf8;
+}
+
+/* ---------- Category tiles ---------- */
+.categories-section {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.category-tile {
+  --tile-fg: #fff;
+  --tile-soft: rgba(255, 255, 255, 0.16);
+  --tile-ring: rgba(255, 255, 255, 0.25);
+  background: linear-gradient(150deg, #2b6ef7 0%, #5a32f5 100%);
+  box-shadow: 0 14px 34px rgba(55, 62, 212, 0.2);
+}
+
+.category-tile--summits {
+  --tile-fg: #fff;
+  --tile-soft: rgba(255, 255, 255, 0.16);
+  --tile-ring: rgba(255, 255, 255, 0.25);
+  background: linear-gradient(150deg, #0bb5d8 0%, #0d8a7f 100%);
+  box-shadow: 0 14px 34px rgba(13, 148, 136, 0.2);
+}
+
+.category-tile--exhibitions {
+  --tile-fg: #2a1a08;
+  --tile-soft: rgba(42, 26, 8, 0.08);
+  --tile-ring: rgba(42, 26, 8, 0.16);
+  background: linear-gradient(150deg, #ffe6c4 0%, #ffc98a 100%);
+  box-shadow: 0 14px 34px rgba(247, 144, 9, 0.16);
+}
+
+.category-tile--workshops {
+  --tile-fg: #1a1440;
+  --tile-soft: rgba(26, 20, 64, 0.07);
+  --tile-ring: rgba(26, 20, 64, 0.16);
+  background: linear-gradient(150deg, #ece8ff 0%, #cdc2ff 100%);
+  box-shadow: 0 14px 34px rgba(75, 46, 245, 0.14);
+}
+
+.category-tile--summits .category-arrow {
+  background: var(--ink);
+  color: #8fe9f6;
+}
+
+.category-tile--exhibitions .category-arrow {
+  background: var(--ink);
+  color: #ffd7a6;
+}
+
+.category-tile--workshops .category-arrow {
+  background: var(--ink);
+  color: #d9d1ff;
+}
+
+/* ---------- Trust section: picture backdrop, no pattern ---------- */
+.trust-section {
+  background:
+    linear-gradient(100deg, rgba(7, 13, 26, 0.95) 0%, rgba(11, 18, 32, 0.9) 48%, rgba(11, 18, 32, 0.72) 100%),
+    url('/images/event-souk.jpg') center / cover no-repeat,
+    #0b1220;
+}
+
+.trust-glow {
+  background: radial-gradient(circle, rgba(22, 104, 247, 0.3), transparent 65%);
+}
+
+.trust-icon {
+  border-color: rgba(120, 210, 242, 0.24);
+  background: rgba(0, 194, 236, 0.1);
+  color: #78d2f2;
+}
+
+.trust-copy h2 em {
+  color: var(--cyan);
+}
+
+.phone-orbit {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Voices ---------- */
+.voices-section {
+  background:
+    radial-gradient(680px 380px at 90% 10%, rgba(22, 104, 247, 0.08), transparent 62%),
+    radial-gradient(560px 340px at 4% 94%, rgba(0, 194, 236, 0.07), transparent 62%),
+    #fff;
+}
+
+.quote-mark {
+  color: var(--blue);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  background: linear-gradient(180deg, #0b1220 0%, #080e19 100%);
+}
+
+.newsletter-form:focus-within {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0, 194, 236, 0.18);
+}
+
+/* ---------- Inner page headers (picture backdrop) ---------- */
+.page-head--discover {
+  background:
+    linear-gradient(105deg, rgba(7, 13, 26, 0.96) 0%, rgba(11, 18, 32, 0.88) 42%, rgba(11, 18, 32, 0.58) 100%),
+    url('/images/city-rabat.jpg') center 32% / cover no-repeat,
+    #0b1220;
+}
+
+.page-head--wallet {
+  background:
+    linear-gradient(105deg, rgba(7, 13, 26, 0.96) 0%, rgba(11, 18, 32, 0.88) 46%, rgba(11, 18, 32, 0.58) 100%),
+    url('/images/event-chefchaouen.jpg') center 42% / cover no-repeat,
+    #0b1220;
+}
+
+.page-head h1 em,
+.page-head-stat strong {
+  color: var(--sky);
+}
+
+.page-head-orb {
+  background: radial-gradient(circle, rgba(22, 104, 247, 0.3), transparent 66%);
+}
+
+.page-head-orb--right {
+  background: radial-gradient(circle, rgba(0, 194, 236, 0.22), transparent 66%);
+}
+
+/* ---------- Event detail ---------- */
+.detail-hero {
+  background:
+    linear-gradient(150deg, rgba(7, 13, 26, 0.97), rgba(13, 24, 46, 0.94) 55%, rgba(7, 13, 26, 0.98)),
+    url('/images/event-atlas.jpg') center / cover no-repeat,
+    #0b1220;
+}
+
+.detail-glow {
+  background: radial-gradient(circle, rgba(22, 104, 247, 0.3), transparent 65%);
+}
+
+.detail-media {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- Organizer page ---------- */
+.organizer-hero {
+  background:
+    linear-gradient(100deg, rgba(7, 13, 26, 0.96) 0%, rgba(11, 18, 32, 0.88) 42%, rgba(11, 18, 32, 0.6) 100%),
+    url('/images/hero-marrakech-night.jpg') center 45% / cover no-repeat,
+    #0b1220;
+}
+
+.organizer-hero-glow {
+  background: radial-gradient(circle, rgba(22, 104, 247, 0.3), transparent 65%);
+}
+
+.host-steps-card {
+  background:
+    linear-gradient(120deg, rgba(7, 13, 26, 0.96), rgba(14, 27, 50, 0.92)),
+    url('/images/event-souk.jpg') center / cover no-repeat,
+    #0b1220;
+}
+
+/* ---------- Auth aside ---------- */
+.auth-aside {
+  background:
+    linear-gradient(160deg, rgba(7, 13, 26, 0.94), rgba(13, 24, 46, 0.9) 58%, rgba(7, 13, 26, 0.96)),
+    url('/images/event-souk.jpg') center / cover no-repeat,
+    #0b1220;
+}
+
+.auth-aside-glow {
+  background: radial-gradient(circle, rgba(22, 104, 247, 0.32), transparent 65%);
+}
+
+.auth-aside-top h2 em {
+  color: var(--sky);
+}
+
+.auth-notice {
+  margin-bottom: 16px;
+  padding: 11px 14px;
+  border: 1px solid rgba(22, 104, 247, 0.2);
+  border-radius: 12px;
+  background: var(--blue-soft);
+  color: #0e3fa8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ---------- Shared motion for new pages ---------- */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- Responsive header tweaks ---------- */
+@media (max-width: 1280px) {
+  .header-portal-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .mobile-menu {
+    max-height: calc(100dvh - 72px);
+  }
+}
