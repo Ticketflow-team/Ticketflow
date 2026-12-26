@@ -1,0 +1,527 @@
+/* TicketFlow Guardian — Split/Editorial Keycloak Login Theme */
+:root {
+  --pf-v5-global--Color--100: #0F172A;
+  --pf-v5-global--Color--200: #475569;
+  --pf-v5-global--primary-color--100: #0066FF;
+  --pf-v5-global--primary-color--200: #2563EB;
+  --pf-v5-global--link--Color: #0066FF;
+  --pf-v5-global--link--Color--hover: #0052CC;
+  --pf-v5-global--BackgroundColor--100: #FFFFFF;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body.tf-body {
+  min-height: 100vh;
+  margin: 0;
+  background: radial-gradient(circle at 20% 20%, rgba(22, 104, 247, 0.28) 0%, transparent 45%),
+              radial-gradient(circle at 85% 80%, rgba(75, 46, 245, 0.22) 0%, transparent 45%),
+              linear-gradient(145deg, #06101F 0%, #071225 60%, #0B1220 100%) !important;
+  font-family: "Instrument Sans", Inter, system-ui, -apple-system, sans-serif !important;
+  color: #0F172A;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 1. Minimal Auth Header (56px) ── */
+.tf-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 56px;
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tf-navbar-inner {
+  max-width: 1280px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none !important;
+}
+
+.tf-brand-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.tf-brand-text {
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #F8FAFC;
+  line-height: 1;
+}
+
+.tf-brand-accent {
+  color: #38BDF8;
+}
+
+.tf-nav-back {
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #CBD5E1 !important;
+  text-decoration: none !important;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.tf-nav-back:hover {
+  color: #FFFFFF !important;
+  background-color: rgba(255, 255, 255, 0.08);
+  text-decoration: none !important;
+}
+
+/* ── 2. Split-Screen Layout (Fits 1280x720 & 1440x900) ── */
+.tf-auth-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+}
+
+.tf-split-shell {
+  width: 100%;
+  max-width: 1000px;
+  display: grid;
+  grid-template-columns: 1fr;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+  background: #0F172A;
+}
+
+@media (min-width: 960px) {
+  .tf-split-shell {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+}
+
+.tf-editorial-panel {
+  display: none;
+  padding: 1.5rem 2rem;
+  background: linear-gradient(160deg, rgba(11, 18, 32, 0.96) 0%, rgba(19, 30, 51, 0.96) 65%, rgba(0, 102, 255, 0.2) 100%);
+  color: #F8FAFC;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
+}
+
+@media (min-width: 960px) {
+  .tf-editorial-panel {
+    display: flex;
+  }
+}
+
+.tf-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  padding: 0.28rem 0.8rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #7DD3FC;
+}
+
+.tf-dot-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #12B76A;
+}
+
+.tf-editorial-title {
+  margin: 0.75rem 0 0.5rem;
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.75rem, 2.7vw, 2.45rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+}
+
+.tf-editorial-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #CBD5E1;
+}
+
+/* Compact 2x2 Trust Metric Grid */
+.tf-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.tf-trust-card {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.tf-trust-metric {
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #38BDF8;
+}
+
+.tf-trust-card strong {
+  font-size: 0.82rem;
+  color: #F8FAFC;
+  font-weight: 600;
+}
+
+.tf-trust-card span:last-child {
+  font-size: 0.74rem;
+  color: #94A3B8;
+  line-height: 1.35;
+}
+
+/* ── 3. Right Form Panel (Pure White #FFFFFF) ── */
+.tf-form-panel {
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pf-v5-c-login__main {
+  max-width: 440px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+  border: none !important;
+  color: #0F172A !important;
+}
+
+.pf-v5-c-login__main-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  width: 100% !important;
+  background: #FFFFFF !important;
+  border-bottom: none !important;
+  padding: 1.25rem 1.75rem 0.25rem !important;
+}
+
+.tf-mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #0F172A;
+}
+
+@media (min-width: 960px) {
+  .tf-mobile-brand {
+    display: none;
+  }
+}
+
+.pf-v5-c-title,
+#kc-page-title {
+  color: #0F172A !important;
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 1.5rem !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+
+.tf-card-subtitle {
+  margin: 0.3rem 0 0;
+  font-size: 0.875rem;
+  color: #64748B;
+}
+
+.pf-v5-c-login__main-body {
+  padding: 0.75rem 1.75rem 1.25rem !important;
+  background: #FFFFFF !important;
+}
+
+.pf-v5-c-form__group {
+  margin-bottom: 12px !important;
+}
+
+.pf-v5-c-form__group-label,
+.pf-v5-c-form__label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  margin-bottom: 0.35rem !important;
+}
+
+label,
+.pf-v5-c-form__label-text {
+  color: #1E293B !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+}
+
+/* ── 4. Fix Detached Password Visibility Toggle ── */
+.pf-v5-c-form-control {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  display: block !important;
+  width: 100% !important;
+}
+
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  display: none !important;
+}
+
+.pf-v5-c-form__group input[type="text"],
+.pf-v5-c-form__group input[type="password"],
+.pf-v5-c-form__group input[type="email"] {
+  width: 100% !important;
+  height: 44px !important;
+  border-radius: 10px !important;
+  border: 1px solid #D1D5DB !important;
+  background: #F9FAFB !important;
+  color: #0F172A !important;
+  padding: 0 0.9rem !important;
+  font-size: 0.925rem !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.pf-v5-c-form__group input:focus {
+  background: #FFFFFF !important;
+  border-color: #0066FF !important;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.18) !important;
+  outline: none !important;
+}
+
+.pf-v5-c-input-group {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.pf-v5-c-input-group__item.pf-m-fill {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+}
+
+.pf-v5-c-input-group input[type="password"],
+.pf-v5-c-input-group input[type="text"] {
+  padding-right: 44px !important;
+}
+
+.pf-v5-c-input-group__item:not(.pf-m-fill) {
+  position: static !important;
+}
+
+.pf-v5-c-input-group button[data-password-toggle],
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 4px !important;
+  color: #64748B !important;
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 3;
+}
+
+.pf-v5-c-input-group button[data-password-toggle]:hover {
+  color: #0F172A !important;
+}
+
+/* Recovery & Remember me */
+#kc-form-options,
+.pf-v5-c-check__label {
+  font-size: 0.84rem !important;
+  color: #475569 !important;
+}
+
+/* Error Banner */
+.tf-alert.pf-m-danger {
+  background-color: #FEF2F2 !important;
+  border: 1px solid #FECACA !important;
+  border-radius: 10px !important;
+  color: #991B1B !important;
+  padding: 0.75rem 1rem !important;
+  margin-bottom: 1rem !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.6rem !important;
+}
+
+.pf-v5-c-alert__title,
+.kc-feedback-text {
+  color: inherit !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+}
+
+/* Primary Sign In Button */
+#kc-form-buttons {
+  margin-top: 20px !important;
+}
+
+.pf-v5-c-button.pf-m-primary,
+#kc-login,
+input[type="submit"] {
+  width: 100% !important;
+  height: 44px !important;
+  background: linear-gradient(135deg, #1668F7 0%, #4B2EF5 55%, #00A8CF 100%) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  font-size: 0.925rem !important;
+  box-shadow: 0 8px 20px rgba(22, 104, 247, 0.28) !important;
+  cursor: pointer;
+  transition: transform 150ms ease, filter 150ms ease !important;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+#kc-login:hover,
+input[type="submit"]:hover {
+  filter: brightness(1.06) !important;
+  transform: translateY(-1px);
+}
+
+/* ── 5. Hairline OR Divider & Official Google Light-Theme Button ── */
+.tf-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.15rem 0 0.9rem;
+  color: #94A3B8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tf-or-divider::before,
+.tf-or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #E5E7EB;
+}
+
+.tf-social-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.tf-social-btn,
+.tf-google-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  height: 44px !important;
+  padding: 0 12px !important;
+  border-radius: 9999px !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #747775 !important;
+  color: #1F1F1F !important;
+  font-family: "Google Sans", Inter, system-ui, -apple-system, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  transition: background-color 150ms ease !important;
+}
+
+.tf-social-btn:hover,
+.tf-google-btn:hover {
+  background-color: #F8F9FA !important;
+  text-decoration: none !important;
+}
+
+.tf-google-icon {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  flex-shrink: 0 !important;
+  display: block !important;
+}
+
+/* Footer Links */
+.tf-footer-info {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #F1F5F9;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.tf-form-bottom-links {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+a {
+  color: #0066FF !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}

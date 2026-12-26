@@ -1,18 +1,17 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
-import './index.css';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/red-hat-mono';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import './styles.css';
+import App from './App';
 import { initTrustedTypes } from './security/trustedTypes';
 
-// DEV-30 : Active la politique Trusted Types avant le montage React
 initTrustedTypes();
 
-const rootEl = document.getElementById('root');
-if (!rootEl) {
-  throw new Error('Root element #root not found');
-}
-
-createRoot(rootEl).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,

@@ -1,222 +1,150 @@
 import { useState, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { useAuth } from '../auth/AuthContext';
+import {
+  BarChart3,
+  CalendarPlus,
+  Compass,
+  Home,
+  LayoutDashboard,
+  Menu,
+  ReceiptText,
+  ScanLine,
+  Settings2,
+  ShieldCheck,
+  Ticket,
+  Users,
+  X,
+} from 'lucide-react';
+import type { Role, User } from '../types';
+import { ROLE_LABEL } from '../lib/roles';
+import { useHashRoute } from '../lib/useHashRoute';
 
-export type PortalKind = 'customer' | 'organizer' | 'admin';
-
-interface SidebarItem {
-  to: string;
+type NavItem = {
+  href: string;
   label: string;
-  icon: string;
-  badge?: string;
-  end?: boolean;
-}
-
-const PORTAL_CONFIG: Record<
-  PortalKind,
-  {
-    subtitle: string;
-    brandIcon: string;
-    brandBg: string;
-    roleHint: string;
-    items: SidebarItem[];
-  }
-> = {
-  customer: {
-    subtitle: 'Customer Portal',
-    brandIcon: 'verified_user',
-    brandBg: 'bg-light-primary text-light-on-primary',
-    roleHint: 'Passkey protected',
-    items: [
-      { to: '/dashboard', label: 'My Tickets', icon: 'qr_code_2', badge: '2', end: true },
-      { to: '/account', label: 'Mon compte', icon: 'account_circle' },
-      { to: '/events', label: 'Explore Events', icon: 'explore' },
-      { to: '/security', label: 'Security & Passkeys', icon: 'passkey' },
-      { to: '/', label: 'Public Landing', icon: 'home', end: true },
-    ],
-  },
-  organizer: {
-    subtitle: 'Organizer Workspace',
-    brandIcon: 'verified_user',
-    brandBg: 'bg-light-primary text-light-on-primary',
-    roleHint: 'Verified Organizer',
-    items: [
-      { to: '/organizer', label: 'Overview', icon: 'dashboard', end: true },
-      { to: '/organizer/events/new', label: 'Create Event', icon: 'add_circle' },
-      { to: '/organizer/orders', label: 'Orders & Attendees', icon: 'receipt_long' },
-      { to: '/events', label: 'Public Catalogue', icon: 'explore' },
-    ],
-  },
-  admin: {
-    subtitle: 'Admin Control Center',
-    brandIcon: 'admin_panel_settings',
-    brandBg: 'bg-light-secondary text-light-on-secondary',
-    roleHint: 'Keycloak Role: admin',
-    items: [
-      { to: '/admin', label: 'Console Overview', icon: 'dashboard', end: true },
-      { to: '/admin/audit', label: 'Security & Audit Logs', icon: 'history' },
-      { to: '/organizer', label: 'Organizer View', icon: 'storefront', end: true },
-      { to: '/events', label: 'Event Catalogue', icon: 'event' },
-    ],
-  },
+  icon: typeof Home;
+  match?: (path: string, raw: string) => boolean;
 };
 
-export function DashboardShell({
-  portal,
-  title,
-  actions,
-  children,
-}: {
-  portal: PortalKind;
+const CUSTOMER_NAV: NavItem[] = [
+  { href: '#/dashboard', label: 'My tickets', icon: Ticket, match: (path) => path === '/dashboard' },
+  { href: '#/events', label: 'Explore events', icon: Compass, match: (path) => path === '/events' },
+  { href: '#/account', label: 'My account', icon: Settings2, match: (path) => path === '/account' },
+  { href: '#/security', label: 'Security & passkeys', icon: ShieldCheck, match: (path) => path === '/security' },
+  { href: '#/', label: 'Public landing', icon: Home, match: (path) => path === '/' },
+];
+
+const ORGANIZER_NAV: NavItem[] = [
+  { href: '#/organizer', label: 'Overview', icon: LayoutDashboard, match: (path) => path === '/organizer' },
+  { href: '#/organizer/events/new', label: 'Create event', icon: CalendarPlus, match: (path) => path === '/organizer/events/new' },
+  { href: '#/organizer/orders', label: 'Orders & attendees', icon: ReceiptText, match: (path) => path === '/organizer/orders' },
+  { href: '#/events', label: 'Public catalogue', icon: Compass, match: (path) => path === '/events' },
+  { href: '#/dashboard', label: 'Customer portal', icon: Ticket, match: (path) => path === '/dashboard' },
+];
+
+const ADMIN_NAV: NavItem[] = [
+  { href: '#/admin', label: 'Console overview', icon: LayoutDashboard, match: (path) => path === '/admin' },
+  { href: '#/admin/audit', label: 'Security & audit logs', icon: ShieldCheck, match: (path) => path === '/admin/audit' },
+  { href: '#/organizer', label: 'Organizer view', icon: BarChart3, match: (path) => path === '/organizer' },
+  { href: '#/events', label: 'Event catalogue', icon: Compass, match: (path) => path === '/events' },
+  { href: '#/dashboard', label: 'Customer portal', icon: Ticket, match: (path) => path === '/dashboard' },
+];
+
+const CONTROLLER_NAV: NavItem[] = [
+  { href: '#/tickets/validate', label: 'Gate validation', icon: ScanLine, match: (path) => path === '/tickets/validate' },
+  { href: '#/', label: 'Public landing', icon: Home, match: (path) => path === '/' },
+];
+
+const NAV_BY_ROLE: Record<'customer' | 'organizer' | 'admin' | 'controller', NavItem[]> = {
+  customer: CUSTOMER_NAV,
+  organizer: ORGANIZER_NAV,
+  admin: ADMIN_NAV,
+  controller: CONTROLLER_NAV,
+};
+
+type DashboardShellProps = {
+  role: Extract<Role, 'customer' | 'organizer' | 'admin' | 'controller'>;
+  user: User;
   title: string;
+  subtitle?: string;
   actions?: ReactNode;
   children: ReactNode;
-}) {
-  const { isAuthenticated, userName, signIn, signOut } = useAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const config = PORTAL_CONFIG[portal];
+};
+
+export function DashboardShell({ role, user, title, subtitle, actions, children }: DashboardShellProps) {
+  const [open, setOpen] = useState(false);
+  const route = useHashRoute();
+  const items = NAV_BY_ROLE[role];
 
   const initials =
-    userName
-      .split(/[.\s_-]+/)
+    user.name
+      .split(' ')
       .filter(Boolean)
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || 'TF';
-
-  const navClass = ({ isActive }: { isActive: boolean }) =>
-    `group relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg font-label text-label-md transition-colors duration-state-change ${
-      isActive
-        ? 'bg-electric-blue text-light-on-primary shadow-brand'
-        : 'text-dark-on-surface-variant hover:bg-white/[0.07] hover:text-light-inverse-on-surface'
-    }`;
+      .join('') || 'G';
 
   return (
-    <div className="min-h-screen flex bg-light-background text-light-on-surface font-body">
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 sticky top-3 h-[calc(100vh-1.5rem)] m-3 rounded-2xl bg-gradient-to-b from-midnight-navy to-deep-navy text-light-inverse-on-surface border border-white/10 shadow-elevated justify-between p-5 z-30">
-        <div className="flex flex-col gap-7">
-          <Link to="/" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
-            <img src="/logo-ticket.png" alt="" aria-hidden="true" className="w-9 h-9 object-contain shrink-0" />
-            <div className="flex flex-col">
-              <span className="font-headline text-title-md text-light-inverse-on-surface leading-tight">TicketFlow</span>
-              <span className="font-label text-label-sm text-dark-on-surface-variant">{config.subtitle}</span>
-            </div>
-          </Link>
+    <div className="ws-shell">
+      {open && <button type="button" className="ws-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />}
 
-          <nav aria-label={`${portal} navigation`} className="flex flex-col gap-1">
-            {config.items.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
-                <span className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  <span>{item.label}</span>
-                </span>
-                {item.badge && (
-                  <span className="px-2 py-0.5 rounded-full bg-white/15 text-light-inverse-on-surface font-label text-label-sm tabular-nums">
-                    {item.badge}
-                  </span>
-                )}
-              </NavLink>
-            ))}
-          </nav>
+      <aside className={`ws-side ${open ? 'is-open' : ''}`} aria-label="Workspace navigation">
+        <div className="ws-side-head">
+          <img src="/logo-ticket.png" alt="" aria-hidden="true" width={32} height={32} style={{ objectFit: 'contain' }} />
+          <div>
+            <strong>{ROLE_LABEL[role]} portal</strong>
+            <small>TicketFlow Guardian</small>
+          </div>
+          <button type="button" className="ws-side-close" onClick={() => setOpen(false)} aria-label="Close navigation">
+            <X size={18} aria-hidden="true" />
+          </button>
         </div>
 
-        <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-brand-gradient text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0 shadow-brand">
-              {initials}
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="font-label text-label-md text-light-inverse-on-surface truncate">{userName}</span>
-              <span className="font-body text-body-sm text-dark-on-surface-variant truncate">{config.roleHint}</span>
+        <nav className="ws-nav">
+          {items.map((item) => {
+            const Icon = item.icon;
+            const active = item.match ? item.match(route.path, route.raw) : route.path === item.href.replace('#', '');
+            return (
+              <a
+                key={item.href + item.label}
+                href={item.href}
+                className={active ? 'is-active' : ''}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => setOpen(false)}
+              >
+                <Icon size={17} aria-hidden="true" />
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="ws-side-foot">
+          <div className="ws-side-user">
+            <span className="ws-avatar">{initials}</span>
+            <div>
+              <strong>{user.name}</strong>
+              <small>{user.email}</small>
             </div>
           </div>
-
-          {isAuthenticated ? (
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="w-full py-2 px-3 rounded bg-white/10 hover:bg-white/15 text-light-inverse-on-surface font-label text-label-md flex items-center justify-center gap-2 transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                logout
-              </span>
-              <span>Sign out</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void signIn()}
-              className="w-full py-2 px-3 rounded-lg bg-electric-blue hover:brightness-110 text-light-on-primary font-label text-label-md flex items-center justify-center gap-2 shadow-brand transition duration-state-change"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                login
-              </span>
-              <span>Sign in (PKCE)</span>
-            </button>
-          )}
+          <p className="ws-side-note">
+            <Users size={13} aria-hidden="true" />
+            {role === 'admin' ? 'Server-authoritative console · demo data' : 'Portal preview · demo data'}
+          </p>
         </div>
       </aside>
 
-      {/* Main Workspace */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-20 bg-light-surface/90 backdrop-blur-md border-b border-light-outline-variant px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label="Toggle navigation menu"
-              className="lg:hidden w-10 h-10 rounded border border-light-outline-variant flex items-center justify-center text-light-on-surface"
-            >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                {mobileOpen ? 'close' : 'menu'}
-              </span>
-            </button>
-            <h1 className="font-headline text-title-lg md:text-headline-md text-light-on-surface truncate">{title}</h1>
+      <div className="ws-main">
+        <div className="ws-topbar">
+          <button type="button" className="ws-menu-btn" onClick={() => setOpen(true)} aria-label="Open navigation">
+            <Menu size={20} aria-hidden="true" />
+          </button>
+          <div className="ws-title">
+            <h1>{title}</h1>
+            {subtitle && <p>{subtitle}</p>}
           </div>
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {actions}
-            {!isAuthenticated && (
-              <button
-                type="button"
-                onClick={() => void signIn()}
-                className="lg:hidden px-3 py-2 rounded-lg bg-electric-blue text-light-on-primary font-label text-label-md shadow-brand"
-              >
-                Sign in
-              </button>
-            )}
-          </div>
-        </header>
-
-        {mobileOpen && (
-          <nav
-            aria-label="Mobile portal navigation"
-            className="lg:hidden bg-midnight-navy text-light-inverse-on-surface px-gutter-md py-3 flex flex-col gap-1 border-b border-dark-outline-variant"
-          >
-            {config.items.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={() => setMobileOpen(false)}
-                className={navClass}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  <span>{item.label}</span>
-                </span>
-              </NavLink>
-            ))}
-          </nav>
-        )}
-
-        <main className="flex-1 p-gutter-md lg:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-6">
-          {children}
-        </main>
+          {actions && <div className="ws-topbar-actions">{actions}</div>}
+        </div>
+        <div className="ws-content">{children}</div>
       </div>
     </div>
   );
