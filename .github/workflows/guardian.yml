@@ -459,6 +459,9 @@ jobs:
 
       # ── 2. Authentification Azure OIDC (Zero Secret T20) ────────────────────
       - name: Azure login via OIDC (Zero Secret!)
+        id: azure_login
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
         uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6            # v2.3.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -466,11 +469,12 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Verify Azure CLI access
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.azure_login.outcome == 'success'
         run: az account show
 
       # ── 3. Déploiement Staging Cloud (sur push vers main — Zero Secret T20) ─
       - name: Verify and deploy to Azure Staging App Service
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.azure_login.outcome == 'success'
         run: |
           echo "=== Azure Cloud Staging Deployment (P18) ==="
           az account show --query "{Subscription:name, State:state, TenantId:tenantId}" -o json
