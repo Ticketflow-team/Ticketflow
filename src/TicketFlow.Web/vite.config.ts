@@ -55,8 +55,25 @@ function subresourceIntegrityPlugin(): Plugin {
   };
 }
 
+/**
+ * In `vite dev`, @vite/client injects inline <style> tags for HMR and CSS modules.
+ * Allow 'unsafe-inline' in style-src only during dev serve, keeping production builds strict.
+ */
+function devCspStylePlugin(): Plugin {
+  return {
+    name: 'ticketflow-dev-csp-style',
+    apply: 'serve',
+    transformIndexHtml(html: string) {
+      return html.replace(
+        "style-src 'self' https://fonts.googleapis.com;",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;",
+      );
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), subresourceIntegrityPlugin()],
+  plugins: [react(), devCspStylePlugin(), subresourceIntegrityPlugin()],
   server: {
     port: 5173,
     strictPort: true,

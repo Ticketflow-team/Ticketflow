@@ -15,6 +15,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { apiFetch, createOrder, type EventDto, type EventSummaryDto } from '../api/client';
 import { findEventById } from '../data/events';
 import {
   MAX_PER_ORDER,
@@ -26,7 +27,9 @@ import {
   type CartItem,
   type TicketOrder,
 } from '../lib/format';
+import { getKeycloakAccessToken } from '../lib/keycloak';
 import type { User } from '../types';
+import { StripePaymentForm, isStripeConfigured } from './StripePaymentForm';
 
 type DrawerStep = 'bag' | 'checkout' | 'success';
 
@@ -70,6 +73,9 @@ export function CheckoutDrawer({
   const [formError, setFormError] = useState('');
   const [processing, setProcessing] = useState(false);
   const [order, setOrder] = useState<TicketOrder | null>(null);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [pendingOrder, setPendingOrder] = useState<TicketOrder | null>(null);
+  const [stripeError, setStripeError] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
@@ -133,7 +139,28 @@ export function CheckoutDrawer({
     notify('Promo applied: 10% off your tickets.');
   }
 
-  function handleCheckoutSubmit(event: FormEvent<HTMLFormElement>) {
+  const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  function completeDemoOrder(name: string, email: string) {
+    setProcessing(true);
+    const newOrder: TicketOrder = {
+      id: orderId(),
+      items: items.map((item) => ({ ...item })),
+      total: totals.total,
+      attendeeName: name,
+      attendeeEmail: email,
+      purchasedAt: new Date().toISOString(),
+    };
+
+    timerRef.current = window.setTimeout(() => {
+      onComplete(newOrder);
+      setOrder(newOrder);
+      setProcessing(false);
+      setStep('success');
+    }, 650);
+  }
+
+  async function handleCheckoutSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = attendeeName.trim();
     const email = attendeeEmail.trim();
@@ -151,22 +178,60 @@ export function CheckoutDrawer({
     }
 
     setFormError('');
-    setProcessing(true);
-    const newOrder: TicketOrder = {
-      id: orderId(),
-      items: items.map((item) => ({ ...item })),
-      total: totals.total,
-      attendeeName: name,
-      attendeeEmail: email,
-      purchasedAt: new Date().toISOString(),
-    };
+    setStripeError(null);
 
-    timerRef.current = window.setTimeout(() => {
-      onComplete(newOrder);
-      setOrder(newOrder);
+    const accessToken = getKeycloakAccessToken();
+    if (isStripeConfigured() && accessToken) {
+      setProcessing(true);
+      try {
+        const firstLine = lines[0];
+        let targetEventId = firstLine.item.eventId;
+        let targetTicketTypeId = firstLine.item.tierId;
+        let quantity = firstLine.item.qty;
+
+        if (!UUID_PATTERN.test(targetEventId) || !UUID_PATTERN.test(targetTicketTypeId)) {
+          const catalog = await apiFetch<EventSummaryDto[]>('/api/events');
+          if (catalog.length > 0) {
+            const detail = await apiFetch<EventDto>(`/api/events/${catalog[0].id}`);
+            if (detail.ticketTypes.length > 0) {
+              targetEventId = detail.id;
+              targetTicketTypeId = detail.ticketTypes[0].id;
+              quantity = Math.max(1, lines.reduce((sum, l) => sum + l.item.qty, 0));
+            }
+          }
+        }
+
+        const apiOrder = await createOrder(
+          {
+            eventId: targetEventId,
+            items: [{ ticketTypeId: targetTicketTypeId, quantity }],
+          },
+          accessToken,
+        );
+
+        if (apiOrder.clientSecret) {
+          setPendingOrder({
+            id: apiOrder.id,
+            items: items.map((item) => ({ ...item })),
+            total: totals.total,
+            attendeeName: name,
+            attendeeEmail: email,
+            purchasedAt: apiOrder.createdAt,
+          });
+          setClientSecret(apiOrder.clientSecret);
+          setProcessing(false);
+          return;
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Unable to reach payment API';
+        setStripeError(`${msg}. You can still confirm a local demo order below.`);
+        setProcessing(false);
+        return;
+      }
       setProcessing(false);
-      setStep('success');
-    }, 950);
+    }
+
+    completeDemoOrder(name, email);
   }
 
   const successLines = useMemo(
@@ -393,85 +458,140 @@ export function CheckoutDrawer({
                 </ul>
               </div>
 
-              <form className="checkout-form" onSubmit={handleCheckoutSubmit} noValidate>
-                <div className="checkout-section-title">
-                  <span>1</span>
-                  <h3>Who is going?</h3>
-                </div>
-                <label className="field">
-                  <span>Full name</span>
-                  <input
-                    type="text"
-                    value={attendeeName}
-                    onChange={(event) => setAttendeeName(event.target.value)}
-                    placeholder="Name on the tickets"
-                    autoComplete="name"
-                    disabled={processing}
-                    required
-                  />
-                </label>
-                <label className="field">
-                  <span>Email for your passes</span>
-                  <input
-                    type="email"
-                    value={attendeeEmail}
-                    onChange={(event) => setAttendeeEmail(event.target.value)}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    disabled={processing}
-                    required
-                  />
-                </label>
-
-                <div className="checkout-section-title">
-                  <span>2</span>
-                  <h3>Payment</h3>
-                </div>
-                <div className="stripe-placeholder">
-                  <div className="stripe-placeholder-top">
-                    <span className="stripe-icon">
-                      <Lock size={18} aria-hidden="true" />
-                    </span>
-                    <div>
-                      <strong>Stripe sandbox checkout</strong>
-                      <small>Payment provider preview</small>
-                    </div>
-                    <div className="card-brands" aria-label="Cards accepted in the live checkout">
-                      <span>VISA</span>
-                      <span>MC</span>
-                      <span>AMEX</span>
-                    </div>
+              {clientSecret && pendingOrder ? (
+                <div className="checkout-form">
+                  <div className="checkout-section-title">
+                    <span>2</span>
+                    <h3>Card payment (Stripe Test Mode)</h3>
                   </div>
-                  <p>
-                    This front-end preview does not connect to a payment server. Confirm below to create
-                    demo passes on this device. No card is charged.
+                  <StripePaymentForm
+                    clientSecret={clientSecret}
+                    totalAmount={pendingOrder.total}
+                    onSuccess={() => {
+                      onComplete(pendingOrder);
+                      setOrder(pendingOrder);
+                      setClientSecret(null);
+                      setPendingOrder(null);
+                      setStep('success');
+                    }}
+                  />
+                  <p className="checkout-secure-note">
+                    <ShieldCheck size={15} aria-hidden="true" />
+                    Card details are entered directly in Stripe Elements (PCI-DSS SAQ A).
                   </p>
                 </div>
+              ) : (
+                <form className="checkout-form" onSubmit={(e) => void handleCheckoutSubmit(e)} noValidate>
+                  <div className="checkout-section-title">
+                    <span>1</span>
+                    <h3>Who is going?</h3>
+                  </div>
+                  <label className="field">
+                    <span>Full name</span>
+                    <input
+                      type="text"
+                      value={attendeeName}
+                      onChange={(event) => setAttendeeName(event.target.value)}
+                      placeholder="Name on the tickets"
+                      autoComplete="name"
+                      disabled={processing}
+                      required
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Email for your passes</span>
+                    <input
+                      type="email"
+                      value={attendeeEmail}
+                      onChange={(event) => setAttendeeEmail(event.target.value)}
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      disabled={processing}
+                      required
+                    />
+                  </label>
 
-                {formError && (
-                  <p className="form-error" role="alert">
-                    {formError}
-                  </p>
-                )}
+                  <div className="checkout-section-title">
+                    <span>2</span>
+                    <h3>Payment</h3>
+                  </div>
+                  <div className="stripe-placeholder">
+                    <div className="stripe-placeholder-top">
+                      <span className="stripe-icon">
+                        <Lock size={18} aria-hidden="true" />
+                      </span>
+                      <div>
+                        <strong>
+                          {isStripeConfigured() && getKeycloakAccessToken()
+                            ? 'Stripe Elements checkout'
+                            : 'Stripe sandbox checkout'}
+                        </strong>
+                        <small>
+                          {isStripeConfigured() && getKeycloakAccessToken()
+                            ? 'Live test-mode PaymentIntent'
+                            : 'Payment provider preview'}
+                        </small>
+                      </div>
+                      <div className="card-brands" aria-label="Cards accepted in the live checkout">
+                        <span>VISA</span>
+                        <span>MC</span>
+                        <span>AMEX</span>
+                      </div>
+                    </div>
+                    <p>
+                      {isStripeConfigured() && getKeycloakAccessToken()
+                        ? 'Continue below to create your order and open the Stripe test card form.'
+                        : isStripeConfigured()
+                          ? 'Sign in as a customer to open the live Stripe test card form, or confirm below for local demo passes.'
+                          : 'This front-end preview does not connect to a payment server. Confirm below to create demo passes on this device. No card is charged.'}
+                    </p>
+                  </div>
 
-                <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={processing}>
-                  {processing ? (
-                    <>
-                      <Loader2 size={19} className="spin" aria-hidden="true" />
-                      Reserving your tickets…
-                    </>
-                  ) : (
-                    <>
-                      <Lock size={17} aria-hidden="true" />
-                      Confirm demo order · {money(totals.total)}
-                    </>
+                  {formError && (
+                    <p className="form-error" role="alert">
+                      {formError}
+                    </p>
                   )}
-                </button>
-                <p className="checkout-secure-note">
-                  <ShieldCheck size={15} aria-hidden="true" />
-                  Prices are locked before payment. No card details are collected in this preview.
-                </p>
-              </form>
+
+                  {stripeError && (
+                    <div className="form-error" role="alert">
+                      <p>{stripeError}</p>
+                      <button
+                        type="button"
+                        className="btn btn-soft"
+                        style={{ marginTop: 8 }}
+                        onClick={() => completeDemoOrder(attendeeName.trim(), attendeeEmail.trim())}
+                      >
+                        Confirm demo order instead · {money(totals.total)}
+                      </button>
+                    </div>
+                  )}
+
+                  <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={processing}>
+                    {processing ? (
+                      <>
+                        <Loader2 size={19} className="spin" aria-hidden="true" />
+                        {isStripeConfigured() && getKeycloakAccessToken()
+                          ? 'Creating Stripe PaymentIntent…'
+                          : 'Reserving your tickets…'}
+                      </>
+                    ) : (
+                      <>
+                        <Lock size={17} aria-hidden="true" />
+                        {isStripeConfigured() && getKeycloakAccessToken()
+                          ? `Continue to Stripe · ${money(totals.total)}`
+                          : `Confirm demo order · ${money(totals.total)}`}
+                      </>
+                    )}
+                  </button>
+                  <p className="checkout-secure-note">
+                    <ShieldCheck size={15} aria-hidden="true" />
+                    {isStripeConfigured() && getKeycloakAccessToken()
+                      ? 'Prices are locked server-side before Stripe payment.'
+                      : 'Prices are locked before payment. No card details are collected in this preview.'}
+                  </p>
+                </form>
+              )}
             </>
           )}
 

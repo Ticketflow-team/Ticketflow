@@ -72,12 +72,12 @@
   <!-- Minimal Auth Header -->
   <header class="tf-navbar">
     <div class="tf-navbar-inner">
-      <a href="http://localhost:5173/" class="tf-brand">
+      <a href="http://localhost:3000/" class="tf-brand">
         <img src="${url.resourcesPath}/img/logo-ticket.png" alt="TicketFlow Guardian" width="28" height="28" class="tf-brand-logo" />
         <span class="tf-brand-text">TicketFlow <span class="tf-brand-accent">Guardian</span></span>
       </a>
 
-      <a href="http://localhost:5173/events" class="tf-nav-back">← Back to events</a>
+      <a href="http://localhost:3000/#/events" class="tf-nav-back">← Back to events</a>
     </div>
   </header>
 
@@ -199,8 +199,8 @@
             </#if>
 
             <div class="tf-form-bottom-links">
-              <a href="http://localhost:5173/events">← Discover events</a>
-              <a href="http://localhost:5173/organizer">Organizer portal →</a>
+              <a href="http://localhost:3000/#/events">← Discover events</a>
+              <a href="http://localhost:3000/#/organizer">Organizer portal →</a>
             </div>
           </div>
         </main>
