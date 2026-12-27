@@ -17,6 +17,8 @@
     "@fontsource-variable/red-hat-mono": "^6.0.0",
     "@fontsource-variable/sora": "^5.2.8",
     "@fontsource/instrument-serif": "^6.0.0",
+    "@stripe/react-stripe-js": "^8.0.1",
+    "@stripe/stripe-js": "^10.5.1",
     "lucide-react": "^0.548.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
